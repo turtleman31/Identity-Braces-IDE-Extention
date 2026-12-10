@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using IdentityBraces.Core;
@@ -51,6 +52,9 @@ namespace IdentityBraces.Adornments
             map[TraitIds.Spider] = Spider;
             map[TraitIds.Cthulhu] = Cthulhu;
             map[TraitIds.Pirate] = Pirate;
+            map[TraitIds.Reindeer] = Reindeer;
+            map[TraitIds.Snowman] = Snowman;
+            map[TraitIds.Gingerbread] = Gingerbread;
         }
 
         /// <summary>Two ears with a slanted base, so they read as ears rather than horns.</summary>
@@ -287,6 +291,103 @@ namespace IdentityBraces.Adornments
                 arm.RenderTransform = rotate;
                 c.Animate(rotate, RotateTransform.AngleProperty, sway);
             }
+        }
+
+        private static readonly Color Antler = Color.FromRgb(0xA0, 0x70, 0x3C);
+        private static readonly Color NoseRed = Color.FromRgb(0xE0, 0x34, 0x2F);
+        private static readonly Color Carrot = Color.FromRgb(0xF0, 0x8A, 0x24);
+        private static readonly Color Twig = Color.FromRgb(0x8B, 0x5A, 0x2B);
+        private static readonly Color Ginger = Color.FromRgb(0xC2, 0x7A, 0x3A);
+        private static readonly Color Icing = Color.FromRgb(0xFF, 0xF6, 0xEC);
+        private static readonly Color GumdropRed = Color.FromRgb(0xE0, 0x34, 0x2F);
+        private static readonly Color GumdropGreen = Color.FromRgb(0x3B, 0xAA, 0x5C);
+
+        /// <summary>
+        /// Which side a brace's point is on: -1 for an opener, whose point faces left, and 1
+        /// for a closer.
+        /// </summary>
+        /// <remarks>
+        /// A brace has no face, but it does have a point halfway down, and on a creature that
+        /// point is the snout. The reindeer's nose and the snowman's carrot both sit on it.
+        /// </remarks>
+        private static double Front(BraceDrawContext c)
+        {
+            return c.Character == '{' || c.Character == '(' || c.Character == '[' ? -1 : 1;
+        }
+
+        /// <summary>
+        /// Branching antlers, and a red nose on the brace's point that glows.
+        /// </summary>
+        /// <remarks>
+        /// The glow is a second, larger dot breathing behind the nose rather than the nose
+        /// itself pulsing: a dot that changes size at this scale reads as a blinking
+        /// indicator, and one that stays put with a halo reads as a nose.
+        /// </remarks>
+        private static void Reindeer(BraceDrawContext c)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                c.Stroke(Antler, 0.09, c.P(side * 0.16, -0.02), c.P(side * 0.30, -0.40), c.P(side * 0.40, -0.74));
+                c.Stroke(Antler, 0.08, c.P(side * 0.26, -0.30), c.P(side * 0.52, -0.42));
+                c.Stroke(Antler, 0.08, c.P(side * 0.35, -0.58), c.P(side * 0.20, -0.78));
+            }
+
+            double x = Front(c) * 0.36;
+            var glow = c.Dot(Color.FromArgb(0x70, 0xFF, 0x5A, 0x48), x, 0.50, 0.21);
+            c.Dot(NoseRed, x, 0.50, 0.12);
+
+            c.Animate(glow, System.Windows.UIElement.OpacityProperty, new DoubleAnimation(0.25, 1.0, new System.Windows.Duration(TimeSpan.FromSeconds(0.9)))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            });
+        }
+
+        /// <summary>Coal eyes, a carrot nose out of the brace's point, and twig arms.</summary>
+        private static void Snowman(BraceDrawContext c)
+        {
+            double front = Front(c);
+
+            // Pale rims, or the coal disappears on a dark theme.
+            c.Dot(Pale, -0.13, 0.16, 0.11);
+            c.Dot(Pale, 0.13, 0.16, 0.11);
+            c.Dot(Dark, -0.13, 0.16, 0.07);
+            c.Dot(Dark, 0.13, 0.16, 0.07);
+
+            c.Triangle(Carrot, front * 0.28, 0.43, front * 0.28, 0.57, front * 0.64, 0.50);
+
+            // The arm on the carrot's side sits lower, so the two never cross.
+            c.Stroke(Twig, 0.08, c.P(front * 0.30, 0.74), c.P(front * 0.64, 0.86));
+            c.Stroke(Twig, 0.07, c.P(front * 0.52, 0.81), c.P(front * 0.60, 0.68));
+            c.Stroke(Twig, 0.08, c.P(-front * 0.30, 0.56), c.P(-front * 0.66, 0.42));
+            c.Stroke(Twig, 0.07, c.P(-front * 0.54, 0.46), c.P(-front * 0.60, 0.30));
+        }
+
+        /// <summary>
+        /// Baked: the glyph itself turns ginger, with icing at both ends and two gumdrops.
+        /// </summary>
+        /// <remarks>
+        /// The only creature that recolours the brace rather than adding to it, and it does
+        /// so by changing the glyph's own brush rather than laying a band over it — a band
+        /// would be painted over the snow and the candy stripes as well, and a gingerbread
+        /// brace with snow on top is the whole point. Colour cycling loses to it: a cake does
+        /// not change colour.
+        /// </remarks>
+        private static void Gingerbread(BraceDrawContext c)
+        {
+            var glyph = c.GlyphElement as TextBlock;
+            if (glyph != null)
+            {
+                var ginger = new SolidColorBrush(Ginger);
+                ginger.Freeze();
+                glyph.Foreground = ginger;
+            }
+
+            c.Stroke(Icing, 0.07, c.P(-0.20, 0.10), c.P(-0.10, 0.03), c.P(0.00, 0.10), c.P(0.10, 0.03), c.P(0.20, 0.10));
+            c.Stroke(Icing, 0.07, c.P(-0.20, 0.92), c.P(-0.10, 0.85), c.P(0.00, 0.92), c.P(0.10, 0.85), c.P(0.20, 0.92));
+            c.Dot(GumdropRed, 0.02, 0.36, 0.09);
+            c.Dot(GumdropGreen, 0.02, 0.66, 0.09);
         }
 
         private static void Pirate(BraceDrawContext c)

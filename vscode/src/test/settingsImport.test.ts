@@ -45,6 +45,7 @@ test('every scalar setting crosses over', () => {
             decorScale: 0.8,
             thighHighStyle: 'banded',
             tail: false,
+            festiveSeason: 'always',
             traits: undefined,
         },
     );

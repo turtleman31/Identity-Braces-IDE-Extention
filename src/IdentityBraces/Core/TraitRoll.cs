@@ -119,7 +119,14 @@ namespace IdentityBraces.Core
                         chosen = new List<string>(2);
                     }
 
-                    chosen.Add(table.EffectAt(i));
+                    // The festive overlay can list an effect a second time, after the user's
+                    // own entry for it: two chances at the same snow. A brace that wins both
+                    // carries it once, not twice.
+                    string id = table.EffectAt(i);
+                    if (!chosen.Contains(id))
+                    {
+                        chosen.Add(id);
+                    }
                 }
             }
 

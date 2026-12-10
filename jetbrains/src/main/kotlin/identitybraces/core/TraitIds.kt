@@ -45,6 +45,12 @@ object TraitIds {
     const val ROBOT = "robot"
     const val PIRATE = "pirate"
 
+    // Festive creatures. Last in their layer, so a December overlay appends bands after
+    // everything a user already has turned on and moves none of them.
+    const val REINDEER = "reindeer"
+    const val SNOWMAN = "snowman"
+    const val GINGERBREAD = "gingerbread"
+
     // ---- Costume: worn over the glyph. One per brace. ----
     const val THIGH_HIGHS = "thighhighs"
     const val TOP_HAT = "tophat"
@@ -65,6 +71,12 @@ object TraitIds {
     const val BANDAGE = "bandage"
     const val MOUSTACHE = "moustache"
 
+    // Festive costumes.
+    const val SANTA_HAT = "santahat"
+    const val FAIRY_LIGHTS = "fairylights"
+    const val CANDY_CANE = "candycane"
+    const val JUMPER = "jumper"
+
     // ---- Motion: one per brace, or they fight over the transform. ----
     const val COLOUR_CYCLE = "cycle"
     const val WOBBLE = "wobble"
@@ -82,6 +94,10 @@ object TraitIds {
     const val FLICKER = "flicker"
     const val WAVE = "wave"
     const val TYPEWRITER = "typewriter"
+
+    // Festive motion.
+    const val SNOWFALL = "snowfall"
+    const val JINGLE = "jingle"
 
     // ---- Effect: any number, rolled independently. ----
     const val FIRE = "fire"
@@ -111,4 +127,9 @@ object TraitIds {
     const val MITOSIS = "mitosis"
     const val TABLE_FLIP = "tableflip"
     const val FIRE_BRIGADE = "firebrigade"
+
+    // ---- Festive effects and scenes. Last in the catalogue for the same reason. ----
+    const val SNOWCAP = "snowcap"
+    const val SNOWBALL_FIGHT = "snowballfight"
+    const val SLEIGH_RIDE = "sleighride"
 }

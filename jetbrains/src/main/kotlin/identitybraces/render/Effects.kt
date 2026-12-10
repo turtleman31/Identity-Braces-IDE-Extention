@@ -65,6 +65,40 @@ object Effects {
         map[TraitIds.SEASONAL] = ::seasonal
         map[TraitIds.MITOSIS] = ::mitosis
         map[TraitIds.BUILD_REACTIVE] = ::buildReactive
+        map[TraitIds.SNOWCAP] = ::snowcap
+    }
+
+    private val SNOW = Color(0xF4F8FC)
+    private val SNOW_SHADOW = Color(0x9DB4C8)
+
+    /**
+     * The drift on top of a snowcapped brace: three mounds over a blue-grey shadow. The top
+     * of the stroke under it is recoloured by [BraceStyle], the thigh-highs way, and the
+     * renderer paints this after the costume and creature — snow under a Santa hat's trim
+     * would not be snow on top of anything.
+     *
+     * The shadow is for light themes. White snow on a white editor would make the top of the
+     * brace disappear, and a brace that is genuinely invisible is the one failure this
+     * extension treats as unacceptable: with the shadow the drift has an edge on any
+     * background.
+     */
+    private fun snowcap(c: InkCanvas) {
+        c.dot(SNOW_SHADOW, -0.1, 0.01, 0.09)
+        c.dot(SNOW_SHADOW, 0.06, -0.02, 0.11)
+        c.dot(SNOW_SHADOW, 0.2, 0.02, 0.08)
+        c.dot(SNOW, -0.1, -0.02, 0.09)
+        c.dot(SNOW, 0.06, -0.05, 0.11)
+        c.dot(SNOW, 0.2, -0.01, 0.08)
+    }
+
+    /** Three strokes crossing at sixty degrees: the least that is still a snowflake at six pixels. */
+    private fun snowflake(c: InkCanvas, color: Color, cx: Double, cy: Double, r: Double) {
+        for (i in 0 until 3) {
+            val angle = i * PI / 3
+            val dx = cos(angle) * r
+            val dy = sin(angle) * r
+            c.stroke(color, 0.06, c.p(cx - dx, cy - dy), c.p(cx + dx, cy + dy))
+        }
     }
 
     /**
@@ -124,9 +158,14 @@ object Effects {
 
     /** A seasonal accent: a pumpkin dot, a snowflake, a heart. */
     private fun seasonal(c: InkCanvas) {
-        val accent = when (LocalDate.now().monthValue) {
+        val month = LocalDate.now().monthValue
+        if (month == 12 || month == 1) {
+            snowflake(c, Color(0xCFE8F7), 0.42, -0.16, 0.15)
+            return
+        }
+
+        val accent = when (month) {
             10 -> Color(0xF27A1A)
-            12, 1 -> Color(0xCFE8F7)
             2 -> Color(0xE83B6B)
             else -> Color(0x6BC45A)
         }
@@ -188,6 +227,37 @@ object Motions {
     fun register(map: MutableMap<String, Painter>) {
         map[TraitIds.SPARKLE] = ::sparkle
         map[TraitIds.SHIMMER] = ::shimmer
+        map[TraitIds.SNOWFALL] = ::snowfall
+    }
+
+    private val FLAKE = Color(0xE3EEF8)
+
+    // Three flakes, each with its own column, period and resting height. The resting height
+    // is where a flake sits when motion is off, so a still frame still has snow in it.
+    private val FLAKE_X = doubleArrayOf(-0.42, 0.05, 0.4)
+    private val FLAKE_REST = doubleArrayOf(0.05, 0.75, 0.4)
+    private val FLAKE_PERIOD = doubleArrayOf(2.6, 3.1, 2.2)
+    private const val FLAKE_SALT: ULong = 0x5A0F1AuL
+
+    /** Flakes drifting down through the cell, fading in at the top and out at the bottom. */
+    private fun snowfall(c: InkCanvas) {
+        for (i in FLAKE_X.indices) {
+            val t = c.phase(FLAKE_PERIOD[i], FLAKE_SALT + i.toULong())
+            if (!c.motionEnabled) {
+                c.dot(FLAKE, FLAKE_X[i], FLAKE_REST[i], 0.07)
+                continue
+            }
+
+            val opacity = when {
+                t < 0.2 -> t / 0.2
+                t < 0.7 -> 1.0
+                else -> (1 - t) / 0.3
+            }
+
+            c.group(opacity)
+            c.dot(FLAKE, FLAKE_X[i], -0.3 + t * 1.5, 0.07)
+            c.endGroup()
+        }
     }
 
     /** Four-point stars appearing and fading, on two different periods. */

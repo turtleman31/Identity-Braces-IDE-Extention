@@ -23,7 +23,8 @@ of them develop personalities:
 And by default a closing brace does not inherit its opener's identity, so `{` and its `}` are
 different colours and may be different creatures entirely.
 
-Your code is not more readable. Your braces are people now.
+Your code is not more readable. Your braces are people now. In December some of them dress up
+for Christmas; see [The festive season](#the-festive-season).
 
 If you would like *some* of it back, there is a whole category of settings for that now — see
 [Reading the code again](#reading-the-code-again). Colour by nesting depth, spotlight the block
@@ -189,9 +190,10 @@ dotnet run -c Release
 ```
 
 This needs the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and nothing
-else. 154 checks covering string and comment skipping, the unterminated-quote hazard, pair matching,
+else. 186 checks covering string and comment skipping, the unterminated-quote hazard, pair matching,
 independent closer identities, identity stability under insertion / body edits / reformatting /
-renaming, colour and personality distribution, line-transform purity, and a performance floor. The last one scans a
+renaming, colour and personality distribution, the festive overlay leaving every existing
+personality where it was, line-transform purity, and a performance floor. The last one scans a
 1.17 MB corpus of 240,000 braces and asserts it completes in under 100 ms.
 
 The tests link the `Core` sources directly rather than referencing the VSIX project, which is
@@ -201,7 +203,7 @@ what lets them run without the VSSDK.
 
 ## Settings
 
-Two pages. **General** is the scalars below; **Traits** is the catalogue of 86, which needs a
+Two pages. **General** is the scalars below; **Traits** is the catalogue of 98, which needs a
 page of its own — see [Picking traits](#picking-traits).
 
 **Tools → Options → Identity Braces → General**
@@ -229,6 +231,7 @@ page of its own — see [Picking traits](#picking-traits).
 | **Complexity warning depth** | 0 (off) | Braces nested at least this deep are drawn sweating and unsteady. |
 | **Coloured indent guides** | off | A vertical guide down the inside of each multi-line pair, in that pair's colour. |
 | Indent guide strength (%) | 45 | How strong the guides are against the background. |
+| **Festive season** | Automatic | `Off` / `Automatic` (1 December – 6 January) / `Always`. Dresses some braces for Christmas without changing any others. See [The festive season](#the-festive-season). |
 
 The three personality percentages partition a single roll, so they are scaled down if you set
 them to more than 100 together.
@@ -287,11 +290,11 @@ behaving.
 
 **Tools → Options → Identity Braces → Traits.**
 
-Eighty-six traits do not fit in a property grid, and until this page existed they were only
+Ninety-eight traits do not fit in a property grid, and until this page existed they were only
 reachable by hand-editing `settings.ini` — where you also had to already know what `cthulhu`
 looked like to decide whether you wanted it.
 
-The page has a search box, the five presets, and one slider per trait grouped by layer. Two
+The page has a search box, the six presets, and one slider per trait grouped by layer. Two
 things about it are worth knowing:
 
 **The layer totals are live.** Body, creature, costume and motion share a single 0–100 roll, so
@@ -323,13 +326,16 @@ shape for a few. **Table flip** is the first of those: `(╯°□°)╯︵ ┻�
 into the empty space beside it — which it cannot do without first checking there *is* empty
 space, or the table lands in the middle of an identifier.
 
-Three scenes ship. All need **Enable motion** on, and their trait turned up on the Traits page.
+Five scenes ship. All need **Enable motion** on, and their trait turned up on the Traits page
+(in December the festive season turns the last two up a little for you).
 
 | Scene | What happens |
 |---|---|
 | `tableflip` | `(╯°□°)╯︵ ┻━┻` — a brace throws a table into the empty space beside it. |
 | `swapplaces` | Two braces on the same line hop over the code between them, visit each other's column, and come back. |
 | `firebrigade` | A brace drives a fire truck to a burning brace, hoses it down, and goes home. The fire does not go out. |
+| `snowballfight` | Two braces on the same line, 3 to 30 columns apart, lob a snowball each over the code between them. |
+| `sleighride` | A sleigh pulled by two antlered likenesses of a brace runs along the empty end of its line, and takes off. Needs ten clear columns. |
 
 Three things worth knowing:
 
@@ -371,6 +377,43 @@ text, so making them hit-testable would have them swallow the clicks that place 
 `buildreactive` is the only thing here that talks to Visual Studio itself. It advises build
 events lazily, the first time a view is created with the trait switched on, so the extension
 still adds nothing to start-up.
+
+### The festive season
+
+From **1 December to 6 January** some braces dress up by themselves: Santa hats, reindeer
+antlers, fairy lights, snow settling on top. Twelve festive traits ship, and all of them are
+off by default; the season turns a few up for you.
+
+| Trait | Layer | What it is |
+|---|---|---|
+| `reindeer` | Creature | Branching antlers and a red nose that glows, on the brace's point. |
+| `snowman` | Creature | Coal eyes, a carrot nose and twig arms. |
+| `gingerbread` | Creature | The glyph baked ginger, with icing at both ends and two gumdrops. |
+| `santahat` | Costume | A red cap with a fur trim, flopped over at the tip. |
+| `fairylights` | Costume | A drooping wire of four bulbs, twinkling out of step with each other. |
+| `candycane` | Costume | The stroke itself in red and cream stripes. |
+| `jumper` | Costume | A knitted band across the middle with a zigzag. |
+| `snowfall` | Motion | Flakes drifting down through the cell. |
+| `jingle` | Motion | Two quick shakes, like a bell, then a rest. |
+| `snowcap` | Effect | Snow on top, getting deeper as the session goes on. |
+| `snowballfight` | Effect (scene) | Two braces on a line throw snowballs at each other. |
+| `sleighride` | Effect (scene) | A sleigh pulled by two braces sets off along the empty end of a line, and takes off. |
+
+**Nobody loses a personality.** The season only fills room your weights leave empty. The festive
+traits come last in each layer, so their bands sit above everything you already have: a brace
+that rolled a wizard hat keeps its wizard hat, and only a brace that rolled nothing in a layer
+can pick up a Santa hat. If a layer is full, the season adds nothing to it. If every trait is
+at zero (the **Off** preset), the season leaves you alone entirely. On 7 January everything
+goes back to how it was. No brace is reshuffled, in December or after.
+
+**Festive season** on the General page is `Automatic` by default. `Off` stops it; `Always`
+keeps it up all year. If you want a lot more of it, there is a **Festive** preset.
+
+While the season is on, hovering a `named` brace also tells you which list it is on. Three in
+four are nice. An unmatched brace is always on the naughty list. Like the name, the verdict
+comes from the brace's identity, so all three editors agree on it.
+
+Snow is drawn with a blue-grey edge so it still shows on a light theme.
 
 ### Reading the code again
 

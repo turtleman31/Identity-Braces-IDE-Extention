@@ -35,14 +35,25 @@ class ParityTest {
     private class Scenario(val label: String, val settings: ScanSettings)
 
     private fun scenarios(): List<Scenario> {
-        val unusable = ScanSettings(traitWeights = TraitCatalog.weightsFrom(TraitPresets.weightsOf(TraitPresets.find("unusable")!!)))
+        fun preset(id: String) = ScanSettings(traitWeights = TraitCatalog.weightsFrom(TraitPresets.weightsOf(TraitPresets.find(id)!!)))
+
+        // The December overlay, with the date left out: the fixture must not depend on the
+        // day it was generated.
+        fun festive(weights: List<TraitWeight>) = ScanSettings(traitWeights = FestiveSeason.apply(weights))
+
+        // Creature and costume nearly full, so the overlay has to shrink to fit — the one
+        // path through it with integer division in it.
+        val crowded = TraitCatalog.weightsFrom(mapOf(TraitIds.CATGIRL to 95, TraitIds.THIGH_HIGHS to 90))
 
         return listOf(
             Scenario("default", ScanSettings(independentBraces = true, colorByDepth = false, complexityWarningDepth = 0)),
             Scenario("shared", ScanSettings(independentBraces = false, colorByDepth = false, complexityWarningDepth = 0)),
             Scenario("depth", ScanSettings(independentBraces = true, colorByDepth = true, complexityWarningDepth = 0)),
             Scenario("warn3", ScanSettings(independentBraces = true, colorByDepth = false, complexityWarningDepth = 3)),
-            Scenario("unusable", unusable),
+            Scenario("unusable", preset("unusable")),
+            Scenario("festive", festive(TraitCatalog.weightsFrom(null))),
+            Scenario("festivefull", festive(crowded)),
+            Scenario("festivepreset", preset("festive")),
         )
     }
 
@@ -87,6 +98,7 @@ class ParityTest {
                     add("mo", nullable(brace.traits.motion))
                     add("ef", JsonArray().also { array -> brace.traits.effects.forEach { array.add(it) } })
                     addProperty("name", BraceNames.of(brace.identity))
+                    addProperty("nice", if (BraceNames.isNice(brace.identity, brace.isMatched)) 1 else 0)
                 }
 
                 assertEquals(wantBraces[j], mine, "${scenario.label}: brace $j at offset ${brace.position}")
@@ -94,7 +106,7 @@ class ParityTest {
             }
         }
 
-        assertTrue(checked >= 400, "only $checked braces were compared; the fixture should hold 400")
+        assertTrue(checked >= 640, "only $checked braces were compared; the fixture should hold 640")
     }
 
     private fun nullable(value: String?): JsonElement = if (value == null) JsonNull.INSTANCE else JsonPrimitive(value)

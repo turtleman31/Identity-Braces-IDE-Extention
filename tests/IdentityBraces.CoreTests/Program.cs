@@ -63,6 +63,46 @@ internal static class Program
             : "none";
     }
 
+    private static IList<TraitWeight> PresetWeights(string presetId)
+    {
+        TraitPreset preset = TraitPresets.Find(presetId);
+        var weights = new List<TraitWeight>();
+        foreach (TraitInfo info in TraitCatalog.All)
+        {
+            int percent;
+            weights.Add(new TraitWeight
+            {
+                Id = info.Id,
+                Layer = info.Layer,
+                Percent = preset.Weights.TryGetValue(info.Id, out percent) ? percent : 0,
+            });
+        }
+
+        return weights;
+    }
+
+    /// <summary>Creature and costume layers nearly full, so the overlay must shrink to fit.</summary>
+    private static IList<TraitWeight> Crowded()
+    {
+        IList<TraitWeight> weights = ScanSettings.DefaultWeights();
+        for (int i = 0; i < weights.Count; i++)
+        {
+            TraitWeight w = weights[i];
+            if (w.Id == TraitIds.Catgirl)
+            {
+                w.Percent = 95;
+            }
+            else if (w.Id == TraitIds.ThighHighs)
+            {
+                w.Percent = 90;
+            }
+
+            weights[i] = w;
+        }
+
+        return weights;
+    }
+
     private static bool HasEffect(BraceInfo brace, string id)
     {
         return CountEffect(brace, id) > 0;
@@ -892,6 +932,198 @@ internal static class Program
             // A screenful of identical names would make the whole trait pointless.
             Check("400 braces produce plenty of distinct names", names.Count > 300, "" + names.Count);
             Check("every brace gets a non-empty, tidy name", _deferredOk, _deferredWhy);
+        }
+
+        Console.WriteLine();
+        Console.WriteLine("== festive season ==");
+        {
+            Check("1 December is in season", FestiveSeason.InSeason(12, 1));
+            Check("Christmas Day is in season", FestiveSeason.InSeason(12, 25));
+            Check("Twelfth Night is the last day", FestiveSeason.InSeason(1, 6) && !FestiveSeason.InSeason(1, 7));
+            Check("30 November is not", !FestiveSeason.InSeason(11, 30));
+            Check("Off is never active", !FestiveSeason.IsActive(FestiveMode.Off, 12, 25));
+            Check("Always is active in July", FestiveSeason.IsActive(FestiveMode.Always, 7, 14));
+            Check("Automatic follows the calendar",
+                FestiveSeason.IsActive(FestiveMode.Automatic, 12, 25) && !FestiveSeason.IsActive(FestiveMode.Automatic, 7, 14));
+
+            Check("every overlay entry is a festive trait in the catalogue",
+                FestiveSeason.Overlay.All(w => TraitCatalog.Find(w.Id) != null
+                    && TraitCatalog.Find(w.Id).Festive
+                    && TraitCatalog.Find(w.Id).Layer == w.Layer));
+
+            // Festive traits must be the tail of their layer: that is the whole reason the
+            // overlay can append bands without moving anybody else's.
+            bool festiveLast = true;
+            foreach (TraitLayer layer in new[] { TraitLayer.Creature, TraitLayer.Costume, TraitLayer.Motion, TraitLayer.Effect })
+            {
+                bool seenFestive = false;
+                foreach (TraitInfo info in TraitCatalog.All.Where(t => t.Layer == layer))
+                {
+                    festiveLast &= !(seenFestive && !info.Festive);
+                    seenFestive |= info.Festive;
+                }
+            }
+
+            Check("festive traits sit after every other trait in their layer", festiveLast);
+
+            Check("the layer-spread presets leave festive traits out",
+                new[] { "menagerie", "restless", "unusable" }.All(id =>
+                    TraitPresets.Find(id).Weights.Keys.All(k => !TraitCatalog.Find(k).Festive)));
+
+            TraitPreset festivePreset = TraitPresets.Find("festive");
+            Check("there is a Festive preset", festivePreset != null);
+            Check("the Festive preset keeps every shared layer under 100",
+                new[] { TraitLayer.Body, TraitLayer.Creature, TraitLayer.Costume, TraitLayer.Motion }.All(layer =>
+                    festivePreset.Weights.Where(p => TraitCatalog.Find(p.Key).Layer == layer).Sum(p => p.Value) <= 100));
+
+            // The promise: the season only dresses braces that were plain on that layer. Run
+            // over the shipped defaults, over Unusable (layers at 85, room for 15) and over a
+            // crowded table where the overlay has to shrink to fit.
+            var corpus = string.Join("\n", Enumerable.Range(0, 1500)
+                .Select(i => "void M" + i + "(int a" + i + ")\n{\n    if (x" + i + ") { y" + i + "[a" + i + "](); }\n}"));
+
+            var tables = new List<KeyValuePair<string, IList<TraitWeight>>>
+            {
+                new KeyValuePair<string, IList<TraitWeight>>("defaults", ScanSettings.DefaultWeights()),
+                new KeyValuePair<string, IList<TraitWeight>>("unusable", PresetWeights("unusable")),
+                new KeyValuePair<string, IList<TraitWeight>>("crowded", Crowded()),
+            };
+
+            foreach (KeyValuePair<string, IList<TraitWeight>> table in tables)
+            {
+                ScanSettings plain = ScanSettings.Default;
+                plain.TraitWeights = table.Value;
+                ScanSettings dressed = ScanSettings.Default;
+                dressed.TraitWeights = FestiveSeason.Apply(table.Value);
+
+                BraceInfo[] before = Scan(corpus, plain);
+                BraceInfo[] after = Scan(corpus, dressed);
+
+                bool same = before.Length == after.Length;
+                int changed = 0;
+                string firstBreak = null;
+
+                for (int i = 0; same && i < before.Length; i++)
+                {
+                    BraceTraits a = before[i].Traits;
+                    BraceTraits b = after[i].Traits;
+
+                    bool kept = a.Body == b.Body
+                        && (a.Creature == null || a.Creature == b.Creature)
+                        && (a.Costume == null || a.Costume == b.Costume)
+                        && (a.Motion == null || a.Motion == b.Motion)
+                        && b.Effects.Length >= a.Effects.Length
+                        && a.Effects.SequenceEqual(b.Effects.Take(a.Effects.Length))
+                        && before[i].ColorIndex == after[i].ColorIndex
+                        && before[i].Identity == after[i].Identity;
+
+                    if (!kept && firstBreak == null)
+                    {
+                        firstBreak = "brace " + i + " at " + before[i].Position;
+                    }
+
+                    if (a.Creature != b.Creature || a.Costume != b.Costume || a.Motion != b.Motion
+                        || a.Effects.Length != b.Effects.Length)
+                    {
+                        changed++;
+                    }
+                }
+
+                Check("season keeps every trait a brace already had (" + table.Key + ")", same && firstBreak == null, firstBreak);
+
+                double share = before.Length == 0 ? 0 : (double)changed / before.Length;
+                Console.WriteLine("        " + table.Key + ": " + share.ToString("P1") + " of braces dressed for the season");
+                Check("season dresses a visible share of braces (" + table.Key + ")", share > 0.10, share.ToString("P1"));
+
+                // A layer must never be pushed past 100 by the overlay.
+                bool underCap = true;
+                foreach (TraitLayer layer in new[] { TraitLayer.Creature, TraitLayer.Costume, TraitLayer.Motion })
+                {
+                    int userTotal = table.Value.Where(w => w.Layer == layer).Sum(w => w.Percent);
+                    int total = dressed.TraitWeights.Where(w => w.Layer == layer).Sum(w => w.Percent);
+                    underCap &= total <= Math.Max(100, userTotal);
+                }
+
+                Check("season never pushes a layer past 100 (" + table.Key + ")", underCap);
+            }
+
+            // A full layer gets no Christmas at all on that layer.
+            IList<TraitWeight> full = ScanSettings.DefaultWeights();
+            for (int i = 0; i < full.Count; i++)
+            {
+                TraitWeight w = full[i];
+                if (w.Id == TraitIds.Catgirl)
+                {
+                    w.Percent = 100;
+                }
+
+                full[i] = w;
+            }
+
+            ScanSettings fullDressed = ScanSettings.Default;
+            fullDressed.TraitWeights = FestiveSeason.Apply(full);
+            Check("a layer already at 100 gets no festive creatures",
+                Scan(corpus, fullDressed).All(b => b.Traits.Creature == TraitIds.Catgirl));
+
+            // An effect listed twice — the user's own snowcap plus December's — is carried once.
+            IList<TraitWeight> snowy = ScanSettings.DefaultWeights();
+            for (int i = 0; i < snowy.Count; i++)
+            {
+                TraitWeight w = snowy[i];
+                if (w.Id == TraitIds.Snowcap)
+                {
+                    w.Percent = 60;
+                }
+
+                snowy[i] = w;
+            }
+
+            ScanSettings doubled = ScanSettings.Default;
+            doubled.TraitWeights = FestiveSeason.Apply(snowy);
+            BraceInfo[] doubledScan = Scan(corpus, doubled);
+            Check("an effect won twice is carried once",
+                doubledScan.All(b => CountEffect(b, TraitIds.Snowcap) <= 1));
+            Check("and the user's own snowcap still lands",
+                doubledScan.Count(b => HasEffect(b, TraitIds.Snowcap)) > doubledScan.Length / 2);
+
+            // Settings: the user's table is never edited; December is added on the way out.
+            var settings = new IdentityBracesSettings();
+            settings.Festive = FestiveMode.Automatic;
+            int own = settings.ToTraitWeights().Count;
+            Check("in July the scanner gets the user's own table",
+                settings.EffectiveTraitWeights(new DateTime(2026, 7, 14)).Count == own);
+            Check("on Christmas Day it gets the season's bands as well",
+                settings.EffectiveTraitWeights(new DateTime(2026, 12, 25)).Count > own);
+            Check("and the user's table itself is untouched",
+                settings.ToTraitWeights().Count == own && settings.GetTraitWeight(TraitIds.SantaHat) == 0);
+            settings.Festive = FestiveMode.Off;
+            Check("Off means no bands even at Christmas",
+                settings.EffectiveTraitWeights(new DateTime(2026, 12, 25)).Count == own);
+
+            settings.Festive = FestiveMode.Always;
+            settings.ApplyPreset("off");
+            Check("and a table with every trait at zero is left plain, even set to Always",
+                settings.EffectiveTraitWeights(new DateTime(2026, 12, 25)).Count == own
+                && !settings.IsFestive(new DateTime(2026, 12, 25)));
+
+            // Naughty or nice.
+            int nice = 0;
+            bool unmatchedNaughty = true;
+            for (ulong i = 0; i < 2000; i++)
+            {
+                ulong id = Hash.Mix(0xC0FFEEUL, i);
+                if (BraceNames.IsNice(id, true))
+                {
+                    nice++;
+                }
+
+                unmatchedNaughty &= !BraceNames.IsNice(id, false);
+            }
+
+            Console.WriteLine("        nice list " + (nice / 2000.0).ToString("P1") + " (want ~75%)");
+            Check("about three in four braces are nice", nice > 1400 && nice < 1600, "" + nice);
+            Check("an unmatched brace is always on the naughty list", unmatchedNaughty);
+            Check("a brace's list never changes", BraceNames.IsNice(42UL, true) == BraceNames.IsNice(42UL, true));
         }
 
         Console.WriteLine();

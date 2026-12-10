@@ -116,11 +116,23 @@ namespace IdentityBraces.Adornments
             // the costume and creature layers.
             for (int i = 0; i < traits.Effects.Length; i++)
             {
-                TraitDrawing.Draw(traits.Effects[i], draw);
+                if (!TraitDrawing.DrawsOnTop(traits.Effects[i]))
+                {
+                    TraitDrawing.Draw(traits.Effects[i], draw);
+                }
             }
 
             TraitDrawing.Draw(traits.Costume, draw);
             TraitDrawing.Draw(traits.Creature, draw);
+
+            // The few effects that settle on top of whatever the brace is wearing.
+            for (int i = 0; i < traits.Effects.Length; i++)
+            {
+                if (TraitDrawing.DrawsOnTop(traits.Effects[i]))
+                {
+                    TraitDrawing.Draw(traits.Effects[i], draw);
+                }
+            }
 
             if (cycling)
             {

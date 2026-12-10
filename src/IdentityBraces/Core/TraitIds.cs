@@ -47,6 +47,12 @@ namespace IdentityBraces.Core
         public const string Robot = "robot";
         public const string Pirate = "pirate";
 
+        // Festive creatures. Last in their layer, so a December overlay appends bands after
+        // everything a user already has turned on and moves none of them.
+        public const string Reindeer = "reindeer";
+        public const string Snowman = "snowman";
+        public const string Gingerbread = "gingerbread";
+
         // ---- Costume: worn over the glyph. One per brace. ----
         public const string ThighHighs = "thighhighs";
         public const string TopHat = "tophat";
@@ -67,6 +73,12 @@ namespace IdentityBraces.Core
         public const string Bandage = "bandage";
         public const string Moustache = "moustache";
 
+        // Festive costumes.
+        public const string SantaHat = "santahat";
+        public const string FairyLights = "fairylights";
+        public const string CandyCane = "candycane";
+        public const string Jumper = "jumper";
+
         // ---- Motion: one per brace, or they fight over the transform. ----
         public const string ColourCycle = "cycle";
         public const string Wobble = "wobble";
@@ -84,6 +96,10 @@ namespace IdentityBraces.Core
         public const string Flicker = "flicker";
         public const string Wave = "wave";
         public const string Typewriter = "typewriter";
+
+        // Festive motion.
+        public const string Snowfall = "snowfall";
+        public const string Jingle = "jingle";
 
         // ---- Effect: any number, rolled independently. ----
         public const string Fire = "fire";
@@ -113,5 +129,10 @@ namespace IdentityBraces.Core
         public const string Mitosis = "mitosis";
         public const string TableFlip = "tableflip";
         public const string FireBrigade = "firebrigade";
+
+        // ---- Festive effects and scenes. Last in the catalogue for the same reason. ----
+        public const string Snowcap = "snowcap";
+        public const string SnowballFight = "snowballfight";
+        public const string SleighRide = "sleighride";
     }
 }

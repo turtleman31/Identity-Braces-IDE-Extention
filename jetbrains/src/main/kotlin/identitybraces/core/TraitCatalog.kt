@@ -7,6 +7,13 @@ class TraitInfo(
     val name: String,
     val defaultPercent: Int,
     val description: String,
+
+    /**
+     * Part of the Christmas wardrobe. Left out of the layer-spread presets, so adding these
+     * changed nothing about Menagerie or Unusable; they arrive through the Festive preset,
+     * the December overlay in [FestiveSeason], or by hand.
+     */
+    val festive: Boolean = false,
 )
 
 /** One trait's identity and how often it should come up. */
@@ -56,6 +63,9 @@ object TraitCatalog {
         TraitInfo(TraitIds.CACTUS, TraitLayer.Creature, "Cactus", 0, "Spines along both flanks and a flower."),
         TraitInfo(TraitIds.ROBOT, TraitLayer.Creature, "Robot", 0, "An antenna with a blinking bulb."),
         TraitInfo(TraitIds.PIRATE, TraitLayer.Creature, "Pirate", 0, "An eyepatch band and a bandana knot."),
+        TraitInfo(TraitIds.REINDEER, TraitLayer.Creature, "Reindeer", 0, "Branching antlers and a red nose that glows.", festive = true),
+        TraitInfo(TraitIds.SNOWMAN, TraitLayer.Creature, "Snowman", 0, "Coal eyes, a carrot nose and twig arms.", festive = true),
+        TraitInfo(TraitIds.GINGERBREAD, TraitLayer.Creature, "Gingerbread", 0, "Baked ginger, with icing and two gumdrop buttons.", festive = true),
         TraitInfo(TraitIds.THIGH_HIGHS, TraitLayer.Costume, "Thigh highs", 4, "The lower stroke recoloured, with a welt stripe."),
         TraitInfo(TraitIds.TOP_HAT, TraitLayer.Costume, "Top hat", 0, "A brim and a block above it."),
         TraitInfo(TraitIds.CROWN, TraitLayer.Costume, "Crown", 0, "A three-point zigzag."),
@@ -74,6 +84,10 @@ object TraitCatalog {
         TraitInfo(TraitIds.ARMOUR, TraitLayer.Costume, "Armour", 0, "A plated band with a rivet."),
         TraitInfo(TraitIds.BANDAGE, TraitLayer.Costume, "Bandage", 0, "A crossed plaster over the stroke."),
         TraitInfo(TraitIds.MOUSTACHE, TraitLayer.Costume, "Moustache", 0, "A curled bar across the middle."),
+        TraitInfo(TraitIds.SANTA_HAT, TraitLayer.Costume, "Santa hat", 0, "A red cap with a fur trim, flopped over at the tip.", festive = true),
+        TraitInfo(TraitIds.FAIRY_LIGHTS, TraitLayer.Costume, "Fairy lights", 0, "A drooping wire of bulbs, twinkling out of step.", festive = true),
+        TraitInfo(TraitIds.CANDY_CANE, TraitLayer.Costume, "Candy cane", 0, "The stroke itself in red and white stripes.", festive = true),
+        TraitInfo(TraitIds.JUMPER, TraitLayer.Costume, "Christmas jumper", 0, "A knitted band with a zigzag across the middle.", festive = true),
         TraitInfo(TraitIds.COLOUR_CYCLE, TraitLayer.Motion, "Colour cycle", 8, "Travels the hue wheel forever."),
         TraitInfo(TraitIds.WOBBLE, TraitLayer.Motion, "Wobble", 0, "Rotates a few degrees either side."),
         TraitInfo(TraitIds.BOUNCE, TraitLayer.Motion, "Bounce", 0, "A short vertical hop on a loop."),
@@ -90,6 +104,8 @@ object TraitCatalog {
         TraitInfo(TraitIds.FLICKER, TraitLayer.Motion, "Flicker", 0, "Firelight brightness noise."),
         TraitInfo(TraitIds.WAVE, TraitLayer.Motion, "Wave", 0, "Neighbours bounce in sequence along the line."),
         TraitInfo(TraitIds.TYPEWRITER, TraitLayer.Motion, "Typewriter", 0, "Fades in once on first appearance."),
+        TraitInfo(TraitIds.SNOWFALL, TraitLayer.Motion, "Snowfall", 0, "Flakes drifting down through the cell.", festive = true),
+        TraitInfo(TraitIds.JINGLE, TraitLayer.Motion, "Jingle", 0, "Two quick shakes, like a bell, then a rest.", festive = true),
         TraitInfo(TraitIds.FIRE, TraitLayer.Effect, "On fire", 0, "Flames licking up from the glyph."),
         TraitInfo(TraitIds.GRADIENT_FILL, TraitLayer.Effect, "Gradient fill", 0, "A vertical ramp through the stroke."),
         TraitInfo(TraitIds.BOLD_ITALIC, TraitLayer.Effect, "Bold or italic", 0, "Per-brace weight and slant."),
@@ -109,6 +125,9 @@ object TraitCatalog {
         TraitInfo(TraitIds.MITOSIS, TraitLayer.Effect, "Mitosis", 0, "Rarely splits in two; one half drifts away."),
         TraitInfo(TraitIds.TABLE_FLIP, TraitLayer.Effect, "Table flip", 0, "Flips a table into adjacent whitespace, then tidies up."),
         TraitInfo(TraitIds.FIRE_BRIGADE, TraitLayer.Effect, "Fire brigade", 0, "Braces crew a fire truck and put out a burning brace."),
+        TraitInfo(TraitIds.SNOWCAP, TraitLayer.Effect, "Snowcap", 0, "Snow settled on top, piling up as the session goes on.", festive = true),
+        TraitInfo(TraitIds.SNOWBALL_FIGHT, TraitLayer.Effect, "Snowball fight", 0, "Two braces on a line lob snowballs over the code between them.", festive = true),
+        TraitInfo(TraitIds.SLEIGH_RIDE, TraitLayer.Effect, "Sleigh ride", 0, "A sleigh pulled by braces takes off into the empty end of a line.", festive = true),
     )
 
     private val byId: Map<String, TraitInfo> = all.associateBy { it.id }

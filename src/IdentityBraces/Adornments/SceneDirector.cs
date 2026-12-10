@@ -179,7 +179,7 @@ namespace IdentityBraces.Adornments
         {
             for (int i = 0; i < _scenes.Length; i++)
             {
-                if (settings.GetTraitWeight(_scenes[i].TraitId) > 0)
+                if (settings.EffectiveTraitWeight(_scenes[i].TraitId) > 0)
                 {
                     return true;
                 }
@@ -236,7 +236,7 @@ namespace IdentityBraces.Adornments
             IdentityBracesSettings settings = IdentityBracesSettings.Current;
 
             IScene scene = _scenes[(int)(_tick % (ulong)_scenes.Length)];
-            if (settings.GetTraitWeight(scene.TraitId) <= 0)
+            if (settings.EffectiveTraitWeight(scene.TraitId) <= 0)
             {
                 return;
             }

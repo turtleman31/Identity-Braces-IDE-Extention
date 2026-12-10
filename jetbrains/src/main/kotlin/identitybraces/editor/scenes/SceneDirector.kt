@@ -29,7 +29,13 @@ import org.jetbrains.annotations.TestOnly
 class SceneDirector(private val owner: EditorBraces) : Disposable {
     private class Performance(val scene: Scene, val cast: List<SceneActor>, val startedAt: Long, val bounds: Rectangle)
 
-    private val scenes: List<Scene> = listOf(TableFlipScene(), SwapPlacesScene(), FireBrigadeScene())
+    private val scenes: List<Scene> = listOf(
+        TableFlipScene(),
+        SwapPlacesScene(),
+        FireBrigadeScene(),
+        SnowballFightScene(),
+        SleighRideScene(),
+    )
     private val timer = Timer(8000) { tick() }
     private var performance: Performance? = null
     private var tick: ULong = 0uL
@@ -54,7 +60,7 @@ class SceneDirector(private val owner: EditorBraces) : Disposable {
      */
     fun reschedule() {
         val settings = IdentityBracesSettings.instance
-        val wanted = settings.enabled && settings.enableMotion && scenes.any { settings.traitWeight(it.traitId) > 0 }
+        val wanted = settings.enabled && settings.enableMotion && scenes.any { settings.effectiveTraitWeight(it.traitId) > 0 }
 
         if (!wanted) {
             strike()
@@ -133,7 +139,7 @@ class SceneDirector(private val owner: EditorBraces) : Disposable {
     private fun tryPlay() {
         val settings = IdentityBracesSettings.instance
         val scene = scenes[(tick % scenes.size.toULong()).toInt()]
-        if (settings.traitWeight(scene.traitId) <= 0) {
+        if (settings.effectiveTraitWeight(scene.traitId) <= 0) {
             return
         }
 

@@ -38,6 +38,19 @@ namespace IdentityBraces.Adornments
             return id != null && Painters.ContainsKey(id);
         }
 
+        /// <summary>
+        /// True for the effects drawn after the costume and creature rather than before them.
+        /// </summary>
+        /// <remarks>
+        /// Effects are drawn first because most are backdrops — a shadow, a gradient. Snow is
+        /// the exception: it lies on top of the brace and on top of whatever the brace is
+        /// wearing, and under a Santa hat's trim it would not be snow on top of anything.
+        /// </remarks>
+        public static bool DrawsOnTop(string id)
+        {
+            return id == TraitIds.Snowcap;
+        }
+
         public static void Draw(string id, BraceDrawContext context)
         {
             if (id == null)

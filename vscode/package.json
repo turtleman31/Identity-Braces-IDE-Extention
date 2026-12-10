@@ -2,7 +2,7 @@
   "name": "identity-braces",
   "displayName": "Identity Braces",
   "description": "Every brace gets its own colour, and a few of them develop personalities.",
-  "version": "1.2.3",
+  "version": "1.3.0",
   "publisher": "identitybraces",
   "license": "MIT",
   "repository": {
@@ -278,6 +278,22 @@
               "maximum": 100
             },
             "markdownDescription": "Per-trait percentages, keyed by trait id - for example `{ \"catgirl\": 12, \"wizard\": 5 }`. Anything not listed keeps its catalogue default. Easier to edit through **Identity Braces: Open the trait gallery**."
+          },
+          "identityBraces.festiveSeason": {
+            "type": "string",
+            "enum": [
+              "off",
+              "automatic",
+              "always"
+            ],
+            "enumDescriptions": [
+              "Never. Festive traits still work if you turn them up yourself.",
+              "From 1 December to 6 January.",
+              "All year."
+            ],
+            "default": "automatic",
+            "order": 24,
+            "markdownDescription": "Dresses some braces for Christmas: Santa hats, reindeer, snow settling on top. Only braces that rolled nothing in a layer can pick something up, so no brace loses the personality it already has. For the full party, apply the **Festive** preset in the trait gallery."
           }
         }
       }

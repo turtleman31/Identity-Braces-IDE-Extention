@@ -60,6 +60,20 @@ object BraceNames {
         }
     }
 
+    /**
+     * Which list this brace is on. Shown on hover in December, next to its name.
+     *
+     * Three in four are nice. A brace with no partner is always naughty — the same verdict as
+     * drawing it as `?`, and for the same reason: it is the one brace on screen that has
+     * actually done something wrong. Pure, like the name: the date decides whether the list
+     * is *shown*, never which list a brace is on.
+     */
+    fun isNice(identity: ULong, isMatched: Boolean): Boolean {
+        return isMatched && Hash.toUnitInterval(Hash.mix(identity, LIST_SALT)) < 0.75
+    }
+
+    private const val LIST_SALT: ULong = 0x5A17A5C1A05uL
+
     private fun pick(from: Array<String>, identity: ULong, salt: ULong): String {
         return from[Hash.toIndex(Hash.mix(identity, salt), from.size)]
     }

@@ -4,7 +4,7 @@ import { roll, u64 } from '../core/hash';
 import { darken, withAlpha } from '../core/palette';
 import { TraitIds } from '../core/traitIds';
 import { Settings } from '../settings';
-import { catTail, CREATURE_GLYPH_OPACITY } from './creatures';
+import { catTail, CREATURE_GLYPH_OPACITY, GINGER } from './creatures';
 import { currentBuildReaction } from './effects';
 import { INK, PHASE_STEPS, SvgContext } from './svgContext';
 import { paint, resolveBody } from './traitDrawing';
@@ -75,6 +75,9 @@ export interface RenderContext {
 
 const STOCKING_BODY = '#7B7490';
 const STOCKING_WELT = '#C6BFD4';
+const CANE_RED = '#D7263D';
+const CANE_CREAM = '#F6EDE4';
+const SNOW = '#F4F8FC';
 const SULK_GREY = '#8A8A92';
 
 const TILT_SALT = u64('0x7117ED');
@@ -121,6 +124,12 @@ export function computeStyle(brace: BraceInfo, context: RenderContext): BraceSty
         animated = true;
     }
 
+    // Baked. The one creature that recolours the brace rather than adding to it, and colour
+    // cycling loses to it: a cake does not change colour.
+    if (traits.creature === TraitIds.Gingerbread) {
+        color = GINGER;
+    }
+
     // ---- effects that recolour or wear the glyph down ----
 
     if (has(traits.effects, TraitIds.Nocturnal)) {
@@ -144,6 +153,9 @@ export function computeStyle(brace: BraceInfo, context: RenderContext): BraceSty
         animated = applyMotion(traits.motion, brace, context, transforms) || animated;
         if (traits.motion === TraitIds.Spin || traits.motion === TraitIds.Flip) {
             transformOriginY = 50;
+        } else if (traits.motion === TraitIds.Jingle) {
+            // A bell hangs from the top. Swinging from the baseline it would read as a wobble.
+            transformOriginY = 10;
         }
 
         const fade = motionOpacity(traits.motion, context.timeMs);
@@ -222,7 +234,7 @@ export function computeStyle(brace: BraceInfo, context: RenderContext): BraceSty
     // A recolouring of the brace's own stroke, never a shape drawn behind it. The band is
     // clipped to the glyph, so a stocking is exactly as wide as the stroke it clothes at
     // every font size — which is the whole reason it reads as clothing.
-    const band = glyphBand(traits, color, settings);
+    const band = glyphBand(traits, color, settings, context.sessionMinutes);
     if (band) {
         glyphCss.push(band);
     }
@@ -372,6 +384,10 @@ function applyMotion(
             return true;
         }
 
+        case TraitIds.Jingle:
+            transforms.push(`rotate(${jingleAngle(t(1.8)).toFixed(1)}deg)`);
+            return true;
+
         case TraitIds.Wave: {
             // The phase comes from the brace's own identity, so neighbours move in sequence
             // and the motion appears to travel along the line.
@@ -410,16 +426,30 @@ export function motionOpacity(motion: string | null, timeMs: number): number {
  * The stops are in ink units and converted here, once, using the same font model the
  * overlay uses — so a stocking and a pair of ears drawn on the same brace agree about where
  * the leg starts.
+ *
+ * Bands are layered in paint order — the costume's, then snow on top — and flattened into
+ * one run of stops, because a CSS gradient cannot overlap itself the way the WPF original's
+ * stacked glyph copies do.
  */
 function glyphBand(
     traits: { costume: string | null; effects: readonly string[] },
     color: string,
     settings: Settings,
+    sessionMinutes: number,
 ): string | null {
-    const stops = bandStops(traits, color, settings);
-    if (!stops) {
+    const layers = bandStops(traits, color, settings) ?? [];
+
+    if (has(traits.effects, TraitIds.Snowcap)) {
+        // Deepens as the session goes on, in steps, so the rules it generates repeat.
+        const depth = 0.1 + Math.round(Math.min(0.12, sessionMinutes * 0.004) * 50) / 50;
+        layers.push([SNOW, -0.1, depth]);
+    }
+
+    if (layers.length === 0) {
         return null;
     }
+
+    const stops = flatten(layers, color);
 
     const inkTopEm = (settings.lineHeightEm - 1) / 2 + INK.topEm;
     const at = (units: number) =>
@@ -435,11 +465,63 @@ function glyphBand(
     );
 }
 
+/**
+ * Overlapping bands, later ones on top, as one contiguous run from the first band's top to
+ * the bottom of the glyph — the brace's own colour filling any gap between them.
+ */
+export function flatten(layers: readonly [string, number, number][], base: string): [string, number, number][] {
+    const bottom = 1.6;
+    const edges = new Set<number>([bottom]);
+    for (const [, from, to] of layers) {
+        edges.add(Math.min(from, bottom));
+        edges.add(Math.min(to, bottom));
+    }
+
+    const sorted = [...edges].sort((a, b) => a - b);
+    const out: [string, number, number][] = [];
+
+    for (let i = 0; i + 1 < sorted.length; i++) {
+        const from = sorted[i];
+        const to = sorted[i + 1];
+        const middle = (from + to) / 2;
+
+        let paint = base;
+        for (const [c, f, t] of layers) {
+            if (middle >= f && middle < t) {
+                paint = c;
+            }
+        }
+
+        const last = out[out.length - 1];
+        if (last && last[0] === paint && last[2] === from) {
+            last[2] = to;
+        } else {
+            out.push([paint, from, to]);
+        }
+    }
+
+    return out;
+}
+
 function bandStops(
     traits: { costume: string | null; effects: readonly string[] },
     color: string,
     settings: Settings,
 ): [string, number, number][] | null {
+    if (traits.costume === TraitIds.CandyCane) {
+        // The red stripes are the wider ones: on a light theme the cream all but vanishes,
+        // and a brace that is two-thirds red still reads as a brace, not a dotted line.
+        const unitPx = Math.max(INK.heightEm * settings.fontSizePx, 1);
+        const red = Math.max(2 / unitPx, 0.16);
+        const cream = Math.max(1.5 / unitPx, 0.1);
+        const bands: [string, number, number][] = [];
+        for (let y = -0.1; y < 1.15; y += red + cream) {
+            bands.push([CANE_RED, y, y + red], [CANE_CREAM, y + red, y + red + cream]);
+        }
+
+        return bands;
+    }
+
     if (traits.costume === TraitIds.ThighHighs && settings.thighHighStyle !== 'off') {
         // A stripe under two device pixels averages into its neighbours and reads as a
         // smear, so the welt has a floor expressed in ink units.
@@ -489,6 +571,20 @@ function bodyTransformFor(body: string | null): string | null {
 
 function has(effects: readonly string[], id: string): boolean {
     return effects.includes(id);
+}
+
+/** Two quick shakes, like a bell, then a rest — the WPF original's keyframes. */
+function jingleAngle(p: number): number {
+    const keys: [number, number][] = [[0, 0], [0.05, -12], [0.1, 12], [0.15, -10], [0.2, 8], [0.26, 0]];
+    for (let i = 1; i < keys.length; i++) {
+        const [at, value] = keys[i];
+        if (p <= at) {
+            const [prevAt, prevValue] = keys[i - 1];
+            return prevValue + ((value - prevValue) * (p - prevAt)) / (at - prevAt);
+        }
+    }
+
+    return 0;
 }
 
 function easeOut(t: number): number {

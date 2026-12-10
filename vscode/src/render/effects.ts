@@ -46,6 +46,37 @@ export function registerEffects(map: Map<string, Painter>): void {
     map.set(TraitIds.Seasonal, seasonal);
     map.set(TraitIds.Mitosis, mitosis);
     map.set(TraitIds.BuildReactive, buildReactive);
+    map.set(TraitIds.Snowcap, snowcap);
+}
+
+const SNOW = '#F4F8FC';
+const SNOW_SHADOW = '#9DB4C8';
+
+/**
+ * The drift on top of a snowcapped brace: three mounds over a blue-grey shadow. The top of
+ * the stroke under it is recoloured by {@link module:render/braceStyle}, the thigh-highs way.
+ *
+ * The shadow is for light themes. White snow on a white editor would make the top of the
+ * brace disappear, and a brace that is genuinely invisible is the one failure this extension
+ * treats as unacceptable: with the shadow the drift has an edge on any background.
+ */
+function snowcap(c: SvgContext): void {
+    c.dot(SNOW_SHADOW, -0.1, 0.01, 0.09);
+    c.dot(SNOW_SHADOW, 0.06, -0.02, 0.11);
+    c.dot(SNOW_SHADOW, 0.2, 0.02, 0.08);
+    c.dot(SNOW, -0.1, -0.02, 0.09);
+    c.dot(SNOW, 0.06, -0.05, 0.11);
+    c.dot(SNOW, 0.2, -0.01, 0.08);
+}
+
+/** Three strokes crossing at sixty degrees: the least that is still a snowflake at six pixels. */
+function snowflake(c: SvgContext, color: string, cx: number, cy: number, r: number): void {
+    for (let i = 0; i < 3; i++) {
+        const angle = (i * Math.PI) / 3;
+        const dx = Math.cos(angle) * r;
+        const dy = Math.sin(angle) * r;
+        c.stroke(color, 0.06, c.p(cx - dx, cy - dy), c.p(cx + dx, cy + dy));
+    }
 }
 
 /**
@@ -108,6 +139,11 @@ function bead(c: SvgContext, x: number, y: number, radius: number, distance: num
 /** A seasonal accent: a pumpkin dot, a snowflake, a heart. */
 function seasonal(c: SvgContext): void {
     const month = new Date().getMonth() + 1;
+    if (month === 12 || month === 1) {
+        snowflake(c, '#CFE8F7', 0.42, -0.16, 0.15);
+        return;
+    }
+
     const accent =
         month === 10 ? '#F27A1A' : month === 12 || month === 1 ? '#CFE8F7' : month === 2 ? '#E83B6B' : '#6BC45A';
 

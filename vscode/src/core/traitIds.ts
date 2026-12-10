@@ -47,6 +47,12 @@ export const TraitIds = {
     Robot: 'robot',
     Pirate: 'pirate',
 
+    // Festive creatures. Last in their layer, so a December overlay appends bands after
+    // everything a user already has turned on and moves none of them.
+    Reindeer: 'reindeer',
+    Snowman: 'snowman',
+    Gingerbread: 'gingerbread',
+
     // ---- Costume: worn over the glyph. One per brace. ----
     ThighHighs: 'thighhighs',
     TopHat: 'tophat',
@@ -67,6 +73,12 @@ export const TraitIds = {
     Bandage: 'bandage',
     Moustache: 'moustache',
 
+    // Festive costumes.
+    SantaHat: 'santahat',
+    FairyLights: 'fairylights',
+    CandyCane: 'candycane',
+    Jumper: 'jumper',
+
     // ---- Motion: one per brace, or they fight over the transform. ----
     ColourCycle: 'cycle',
     Wobble: 'wobble',
@@ -84,6 +96,10 @@ export const TraitIds = {
     Flicker: 'flicker',
     Wave: 'wave',
     Typewriter: 'typewriter',
+
+    // Festive motion.
+    Snowfall: 'snowfall',
+    Jingle: 'jingle',
 
     // ---- Effect: any number, rolled independently. ----
     Fire: 'fire',
@@ -107,6 +123,11 @@ export const TraitIds = {
     Mitosis: 'mitosis',
     TableFlip: 'tableflip',
     FireBrigade: 'firebrigade',
+
+    // ---- Festive effects and scenes. Last in the catalogue for the same reason. ----
+    Snowcap: 'snowcap',
+    SnowballFight: 'snowballfight',
+    SleighRide: 'sleighride',
 } as const;
 
 export type TraitId = (typeof TraitIds)[keyof typeof TraitIds];

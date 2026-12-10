@@ -44,11 +44,12 @@ and on the lexer's idea of where a string ends. So it is asserted rather than ho
 - `test/fixtures/csharp-core.json` is what the C# `IdentityBraces.Core` makes of
   `test/fixtures/sample.txt`, produced by `tools/parity`, which **links the C# sources
   directly** rather than copying them.
-- `src/test/parity.test.ts` runs the TypeScript core over the same file in five
-  configurations and asserts every field of every brace — identity, colour index, depth,
-  partner, parent, all five trait layers, and the generated name.
+- `src/test/parity.test.ts` runs the TypeScript core over the same file in eight
+  configurations — three of them festive — and asserts every field of every brace: identity,
+  colour index, depth, partner, parent, all five trait layers, the generated name, and which
+  list it is on in December.
 
-400 braces across five configurations, zero mismatches. If that test ever fails, the two
+640 braces across eight configurations, zero mismatches. If that test ever fails, the two
 extensions have diverged and everyone's braces have been reincarnated.
 
 Regenerate the fixture after any change to either core:
@@ -80,7 +81,7 @@ npx @vscode/vsce package
 ```
 
 ```bash
-code --install-extension identity-braces-1.2.3.vsix
+code --install-extension identity-braces-1.3.0.vsix
 ```
 
 Open any C-family file. Braces should be colourful immediately.
@@ -102,7 +103,8 @@ cd vscode && npm test
 Forty checks: the 64-bit arithmetic, the lexer's hazards (strings, comments, verbatim
 and raw strings, template literals, the unterminated-quote and Rust-lifetime traps), pair
 matching, identity stability under insertion, body edits, reformatting and renaming, the
-independent-closer rules, colour distribution, and the C# parity fixture.
+independent-closer rules, colour distribution, and the C# parity fixture — which now includes
+the festive overlay and the naughty-or-nice verdict.
 
 Plus a performance floor: a 1.17 MB corpus with 200,000 braces scans in about **150 ms**.
 The C# does the same corpus in 18 ms. The gap is the price of doing 64-bit arithmetic on
@@ -138,6 +140,7 @@ All under `identityBraces.` in Settings, or in `settings.json`.
 | `thighHighStyle` | `garter` | `off` / `twotone` / `garter` / `banded`. |
 | `tail` | on | A tail curling off the bottom right of a cat brace. |
 | `overlayNudge` | 0 | Moves everything drawn on a brace up or down, in `em`. See [Fonts](#fonts). |
+| `festiveSeason` | `automatic` | `off` / `automatic` (1 December – 6 January) / `always`. See [The festive season](#the-festive-season). |
 | `renderMode` | `full` | `full` / `text` (no drawn overlays) / `plain` (colours only). |
 | `languages` | `["*"]` | Language ids to colour. |
 | `traits` | *(catalogue defaults)* | Per-trait percentages by id. Edit through the gallery. |
@@ -147,8 +150,8 @@ the roll is a function of the thresholds. Colours are unaffected.
 
 ### The trait gallery
 
-**Identity Braces: Open the trait gallery** — eighty-six sliders grouped by layer, each next
-to the thing it turns on, with a search box and the five presets.
+**Identity Braces: Open the trait gallery** — ninety-eight sliders grouped by layer, each next
+to the thing it turns on, with a search box and the six presets.
 
 Two things about it are worth knowing, both inherited from the Visual Studio options page.
 **The layer totals are live**: body, creature, costume and motion share a single 0–100 roll,
@@ -161,13 +164,27 @@ They are also held still on purpose. Motion is a slider you can turn up and go a
 a hundred and seventy simultaneous animations in a panel is not a preview, it is a stress
 test.
 
+### The festive season
+
+From 1 December to 6 January some braces dress up by themselves: reindeer, snowmen,
+gingerbread, Santa hats, fairy lights, candy-cane stripes, Christmas jumpers, snowfall, a
+jingle, and snow settling on top. The season only fills room your weights leave empty. A
+brace that already rolled something keeps it, a full layer gets nothing, the **Off** preset
+stays plain, and nothing is reshuffled when the season starts or ends. Hovering a `named` brace also tells you whether it
+is on the nice list or the naughty list. The verdict is part of its identity, so Visual Studio
+and JetBrains give the same answer.
+
+`festiveSeason` turns it off or keeps it on all year. For a lot more of it, apply the
+**Festive** preset. The two festive scenes, `snowballfight` and `sleighride`, are not in this
+port; see [Traits](#traits). They roll like the other scenes but draw nothing.
+
 ### Bringing your settings across
 
 **Identity Braces: Import settings from Visual Studio** reads
 `%APPDATA%\IdentityBraces\settings.ini` — the plain key/value file the Visual Studio
 extension keeps its settings in — and writes the equivalents into your user settings. Both
 extensions describe the same braces, so nobody should have to decide twice which of the
-eighty-six traits they want.
+ninety-eight traits they want.
 
 Two things it does deliberately.
 
@@ -191,8 +208,8 @@ worth hearing about rather than discovering.
 |---|---|
 | `Identity Braces: Toggle` | On or off. |
 | `Identity Braces: Toggle motion` | Colours stay, movement stops. |
-| `Identity Braces: Apply a trait preset` | Off / Default / Menagerie / Restless / Unusable. |
-| `Identity Braces: Open the trait gallery` | The eighty-six sliders. |
+| `Identity Braces: Apply a trait preset` | Off / Default / Menagerie / Restless / Unusable / Festive. |
+| `Identity Braces: Open the trait gallery` | The ninety-eight sliders. |
 | `Identity Braces: Identify the brace at the cursor` | Name, identity hash, colour, depth and every trait it rolled. |
 | `Identity Braces: Import settings from Visual Studio` | The above. |
 
@@ -233,13 +250,13 @@ draw into. So:
 
 ### Traits
 
-82 of the 86 traits are real here. Four are not, and the gallery labels them **not in this
+92 of the 98 traits are real here. Six are not, and the gallery labels them **not in this
 port** rather than leaving you to work it out from a slider that does nothing:
 
 | Trait | Why not |
 |---|---|
 | `typewriter` | Fades in once on first appearance. The renderer is stateless — it does not know when it first saw a brace. |
-| `swapplaces`, `tableflip`, `firebrigade` | The scene system. It places props from live line geometry, and an extension cannot ask VS Code where a character is on screen. |
+| `swapplaces`, `tableflip`, `firebrigade`, `snowballfight`, `sleighride` | The scene system. It places props from live line geometry, and an extension cannot ask VS Code where a character is on screen. |
 
 They still roll, so turning one up quietly costs you the braces it lands on.
 
@@ -274,7 +291,7 @@ in `em`. Start at ±0.05.
 npm run bestiary
 ```
 
-Writes `design/bestiary.html` — every one of the 86 traits on an opener and a closer, drawn
+Writes `design/bestiary.html` — every one of the 98 traits on an opener and a closer, drawn
 by the extension's own renderer, plus the same slab of code at editor size and magnified.
 It is the fastest way to see what a change to the geometry did, and it opens in any browser.
 

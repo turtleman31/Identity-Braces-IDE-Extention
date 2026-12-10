@@ -24,6 +24,8 @@ namespace IdentityBraces.Adornments.Scenes
             TraitIds.TableFlip,
             TraitIds.SwapPlaces,
             TraitIds.FireBrigade,
+            TraitIds.SnowballFight,
+            TraitIds.SleighRide,
         };
 
         /// <summary>A fresh set of scenes, for one director.</summary>
@@ -38,6 +40,8 @@ namespace IdentityBraces.Adornments.Scenes
                 new TableFlipScene(),
                 new SwapPlacesScene(),
                 new FireBrigadeScene(),
+                new SnowballFightScene(),
+                new SleighRideScene(),
             };
         }
 

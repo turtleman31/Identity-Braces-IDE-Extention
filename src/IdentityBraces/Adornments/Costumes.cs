@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using IdentityBraces.Core;
 
 namespace IdentityBraces.Adornments
@@ -44,6 +45,95 @@ namespace IdentityBraces.Adornments
             map[TraitIds.Cape] = Cape;
             map[TraitIds.Backpack] = Backpack;
             map[TraitIds.Monocle] = Monocle;
+            map[TraitIds.SantaHat] = SantaHat;
+            map[TraitIds.FairyLights] = FairyLights;
+            map[TraitIds.CandyCane] = CandyCane;
+            map[TraitIds.Jumper] = Jumper;
+        }
+
+        private static readonly Color SantaRed = Color.FromRgb(0xD4, 0x2A, 0x2F);
+        private static readonly Color Fur = Color.FromRgb(0xF4, 0xF1, 0xEC);
+        private static readonly Color CaneRed = Color.FromRgb(0xD7, 0x26, 0x3D);
+        private static readonly Color CaneCream = Color.FromRgb(0xF6, 0xED, 0xE4);
+        private static readonly Color JumperGreen = Color.FromRgb(0x2F, 0x8F, 0x4E);
+        private static readonly Color JumperRed = Color.FromRgb(0xC8, 0x2F, 0x3A);
+
+        private static readonly Color[] Bulbs =
+        {
+            Color.FromRgb(0xE8, 0x41, 0x3C),
+            Color.FromRgb(0xF5, 0xC5, 0x42),
+            Color.FromRgb(0x3F, 0xB4, 0x5A),
+            Color.FromRgb(0x3D, 0x8B, 0xE8),
+        };
+
+        // Where the four bulbs hang: points on the wire's curve, a little below it.
+        private static readonly double[] BulbX = { -0.42, -0.13, 0.13, 0.42 };
+        private static readonly double[] BulbY = { 0.37, 0.48, 0.48, 0.37 };
+
+        /// <summary>
+        /// A red cap whose tip flops over to one side, with a fur trim and a pom.
+        /// </summary>
+        /// <remarks>
+        /// The flop is what separates it from the party hat. Two red cones at six pixels are
+        /// the same hat; one that droops is a Santa hat.
+        /// </remarks>
+        private static void SantaHat(BraceDrawContext c)
+        {
+            c.Triangle(SantaRed, -0.40, -0.14, 0.36, -0.14, 0.02, -0.74);
+            c.Curve(SantaRed, 0.16, c.P(0.02, -0.70), c.P(0.22, -0.88), c.P(0.40, -0.72), c.P(0.44, -0.50));
+            c.Box(Fur, -0.48, -0.22, 0.96, 0.16, 0.08);
+            c.Dot(Fur, 0.46, -0.44, 0.12);
+        }
+
+        /// <summary>A drooping wire of four bulbs, twinkling out of step with each other.</summary>
+        private static void FairyLights(BraceDrawContext c)
+        {
+            c.Curve(Dark, 0.05, c.P(-0.55, 0.22), c.P(-0.20, 0.50), c.P(0.20, 0.50), c.P(0.55, 0.22));
+
+            for (int i = 0; i < Bulbs.Length; i++)
+            {
+                var bulb = c.Dot(Bulbs[i], BulbX[i], BulbY[i], 0.09);
+
+                // Each on its own period, so the string never blinks as one: in unison it
+                // reads as a warning light, out of step it reads as a string of lights.
+                c.Animate(bulb, System.Windows.UIElement.OpacityProperty, new DoubleAnimation(1.0, 0.3, new System.Windows.Duration(TimeSpan.FromSeconds(0.7 + (i * 0.23))))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    BeginTime = TimeSpan.FromSeconds(c.Roll(0xB01B5UL + (ulong)i) * 0.8),
+                });
+            }
+        }
+
+        /// <summary>
+        /// The brace's own stroke in red and cream stripes.
+        /// </summary>
+        /// <remarks>
+        /// Clipped copies of the glyph, the thigh-highs technique, so a stripe can never be
+        /// wider than the stroke it is painted on. The red stripes are the wider ones: on a
+        /// light theme the cream all but vanishes, and a brace that is two-thirds red still
+        /// reads as a brace rather than as a dotted line.
+        /// </remarks>
+        private static void CandyCane(BraceDrawContext c)
+        {
+            double unitPx = Math.Max(c.Unit, 1.0);
+            double red = Math.Max(2.0 / unitPx, 0.16);
+            double cream = Math.Max(1.5 / unitPx, 0.10);
+
+            for (double y = -0.10; y < 1.15; y += red + cream)
+            {
+                c.ClipGlyphBand(CaneRed, y, y + red);
+                c.ClipGlyphBand(CaneCream, y + red, y + red + cream);
+            }
+        }
+
+        /// <summary>A knitted band across the middle: green, with red cuffs and a white zigzag.</summary>
+        private static void Jumper(BraceDrawContext c)
+        {
+            c.Box(JumperGreen, -0.46, 0.36, 0.92, 0.34, 0.06);
+            c.Box(JumperRed, -0.46, 0.36, 0.92, 0.07);
+            c.Box(JumperRed, -0.46, 0.63, 0.92, 0.07);
+            c.Stroke(Pale, 0.06, c.P(-0.38, 0.56), c.P(-0.25, 0.47), c.P(-0.12, 0.56), c.P(0.00, 0.47), c.P(0.12, 0.56), c.P(0.25, 0.47), c.P(0.38, 0.56));
         }
 
         /// <summary>

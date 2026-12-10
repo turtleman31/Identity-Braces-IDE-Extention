@@ -1,3 +1,4 @@
+import { u64 } from '../core/hash';
 import { TraitIds } from '../core/traitIds';
 import { Painter } from './creatures';
 import { SvgContext } from './svgContext';
@@ -34,6 +35,66 @@ export function registerCostumes(map: Map<string, Painter>): void {
     map.set(TraitIds.Cape, cape);
     map.set(TraitIds.Backpack, backpack);
     map.set(TraitIds.Monocle, monocle);
+    map.set(TraitIds.SantaHat, santaHat);
+    map.set(TraitIds.FairyLights, fairyLights);
+    map.set(TraitIds.Jumper, jumper);
+}
+
+const SANTA_RED = '#D42A2F';
+const FUR = '#F4F1EC';
+const JUMPER_GREEN = '#2F8F4E';
+const JUMPER_RED = '#C82F3A';
+
+const BULBS = ['#E8413C', '#F5C542', '#3FB45A', '#3D8BE8'];
+
+// Where the four bulbs hang: points on the wire's curve, a little below it.
+const BULB_X = [-0.42, -0.13, 0.13, 0.42];
+const BULB_Y = [0.37, 0.48, 0.48, 0.37];
+const BULB_SALTS = [u64('0xB01B5'), u64('0xB01B6'), u64('0xB01B7'), u64('0xB01B8')];
+
+/**
+ * A red cap whose tip flops over to one side, with a fur trim and a pom. The flop is what
+ * separates it from the party hat: two red cones at six pixels are the same hat, one that
+ * droops is a Santa hat.
+ */
+function santaHat(c: SvgContext): void {
+    c.triangle(SANTA_RED, -0.4, -0.14, 0.36, -0.14, 0.02, -0.74);
+    c.curve(SANTA_RED, 0.16, c.p(0.02, -0.7), c.p(0.22, -0.88), c.p(0.4, -0.72), c.p(0.44, -0.5));
+    c.box(FUR, -0.48, -0.22, 0.96, 0.16, 0.08);
+    c.dot(FUR, 0.46, -0.44, 0.12);
+}
+
+/**
+ * A drooping wire of four bulbs, each twinkling on its own period: in unison a string of
+ * lights reads as a warning light, out of step it reads as a string of lights.
+ */
+function fairyLights(c: SvgContext): void {
+    c.curve(DARK, 0.05, c.p(-0.55, 0.22), c.p(-0.2, 0.5), c.p(0.2, 0.5), c.p(0.55, 0.22));
+
+    for (let i = 0; i < BULBS.length; i++) {
+        const lit = 1 - 0.7 * c.swing(2 * (0.7 + i * 0.23), BULB_SALTS[i]);
+        c.group(`opacity="${lit.toFixed(2)}"`);
+        c.dot(BULBS[i], BULB_X[i], BULB_Y[i], 0.09);
+        c.endGroup();
+    }
+}
+
+/** A knitted band across the middle: green, with red cuffs and a white zigzag. */
+function jumper(c: SvgContext): void {
+    c.box(JUMPER_GREEN, -0.46, 0.36, 0.92, 0.34, 0.06);
+    c.box(JUMPER_RED, -0.46, 0.36, 0.92, 0.07);
+    c.box(JUMPER_RED, -0.46, 0.63, 0.92, 0.07);
+    c.stroke(
+        PALE,
+        0.06,
+        c.p(-0.38, 0.56),
+        c.p(-0.25, 0.47),
+        c.p(-0.12, 0.56),
+        c.p(0.0, 0.47),
+        c.p(0.12, 0.56),
+        c.p(0.25, 0.47),
+        c.p(0.38, 0.56),
+    );
 }
 
 function topHat(c: SvgContext): void {

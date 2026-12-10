@@ -40,6 +40,79 @@ namespace IdentityBraces.Adornments
             map[TraitIds.Flicker] = Flicker;
             map[TraitIds.Wave] = Wave;
             map[TraitIds.Typewriter] = Typewriter;
+            map[TraitIds.Snowfall] = Snowfall;
+            map[TraitIds.Jingle] = Jingle;
+        }
+
+        private static readonly Color Flake = Color.FromRgb(0xE3, 0xEE, 0xF8);
+
+        // Three flakes, each with its own column, period and resting height. The resting
+        // height is where a flake sits when motion is off, so a still frame still has snow in
+        // it rather than three flakes stacked at the top of the cell.
+        private static readonly double[] FlakeX = { -0.42, 0.05, 0.40 };
+        private static readonly double[] FlakeRest = { 0.05, 0.75, 0.40 };
+        private static readonly double[] FlakePeriod = { 2.6, 3.1, 2.2 };
+
+        /// <summary>Flakes drifting down through the cell, fading in at the top and out at the bottom.</summary>
+        private static void Snowfall(BraceDrawContext c)
+        {
+            double scale = c.Unit * c.DecorScale;
+
+            for (int i = 0; i < FlakeX.Length; i++)
+            {
+                var flake = c.Dot(Flake, FlakeX[i], FlakeRest[i], 0.07);
+                var fall = new TranslateTransform();
+                flake.RenderTransform = fall;
+
+                var offset = TimeSpan.FromSeconds(c.Roll(0x5A0F1AUL + (ulong)i) * FlakePeriod[i]);
+
+                c.Animate(fall, TranslateTransform.YProperty, new DoubleAnimation((-0.30 - FlakeRest[i]) * scale, (1.20 - FlakeRest[i]) * scale, Sec(FlakePeriod[i]))
+                {
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    BeginTime = offset,
+                });
+
+                var fade = new DoubleAnimationUsingKeyFrames
+                {
+                    Duration = Sec(FlakePeriod[i]),
+                    RepeatBehavior = RepeatBehavior.Forever,
+                    BeginTime = offset,
+                };
+
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromPercent(0.00)));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1.0, KeyTime.FromPercent(0.20)));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(1.0, KeyTime.FromPercent(0.70)));
+                fade.KeyFrames.Add(new LinearDoubleKeyFrame(0.0, KeyTime.FromPercent(1.00)));
+
+                c.Animate(flake, UIElement.OpacityProperty, fade);
+            }
+        }
+
+        /// <summary>
+        /// Two quick shakes, like a bell, then a rest.
+        /// </summary>
+        /// <remarks>
+        /// Pivots near the top of the ink, where a bell hangs from, rather than at the
+        /// baseline where the other rotations pivot. Swinging from the bottom it would read
+        /// as a wobble.
+        /// </remarks>
+        private static void Jingle(BraceDrawContext c)
+        {
+            var rotate = Rotator(c, 0.10);
+            var ring = new DoubleAnimationUsingKeyFrames
+            {
+                Duration = Sec(1.8),
+                RepeatBehavior = RepeatBehavior.Forever,
+            };
+
+            ring.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0.00)));
+            ring.KeyFrames.Add(new LinearDoubleKeyFrame(-12, KeyTime.FromPercent(0.05)));
+            ring.KeyFrames.Add(new LinearDoubleKeyFrame(12, KeyTime.FromPercent(0.10)));
+            ring.KeyFrames.Add(new LinearDoubleKeyFrame(-10, KeyTime.FromPercent(0.15)));
+            ring.KeyFrames.Add(new LinearDoubleKeyFrame(8, KeyTime.FromPercent(0.20)));
+            ring.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0.26)));
+
+            c.Animate(rotate, RotateTransform.AngleProperty, ring);
         }
 
         private static Duration Sec(double seconds)

@@ -7,11 +7,14 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.util.messages.Topic
 import com.intellij.util.xmlb.XmlSerializerUtil
+import identitybraces.core.FestiveMode
+import identitybraces.core.FestiveSeason
 import identitybraces.core.ScanSettings
 import identitybraces.core.TraitCatalog
 import identitybraces.core.TraitLayer
 import identitybraces.core.TraitPresets
 import identitybraces.core.TraitWeight
+import java.time.LocalDate
 
 /** Palette of 32, one theme-following colour, or one colour per nesting level. */
 enum class BraceColorMode { Palette, Monochrome, Depth }
@@ -125,6 +128,12 @@ class IdentityBracesSettings : PersistentStateComponent<IdentityBracesSettings.S
         var maxFileLength: Int = 1_000_000
 
         var renderMode: RenderMode = RenderMode.Full
+
+        /**
+         * When the December overlay dresses some braces for Christmas. Only braces that
+         * rolled nothing in a layer can pick something up, so nobody loses a personality.
+         */
+        var festiveSeason: FestiveMode = FestiveMode.Automatic
     }
 
     private var state = State()
@@ -169,6 +178,21 @@ class IdentityBracesSettings : PersistentStateComponent<IdentityBracesSettings.S
     val catgirlTail: Boolean get() = state.catgirlTail
     val maxFileLength: Int get() = state.maxFileLength
     val renderMode: RenderMode get() = state.renderMode
+    val festiveSeason: FestiveMode get() = state.festiveSeason
+
+    /**
+     * Whether the festive overlay applies on [date]. Never when every trait is at zero:
+     * someone who applied the Off preset asked for plain braces, and a Santa hat turning up
+     * anyway would override a choice they made.
+     */
+    fun isFestive(date: LocalDate): Boolean =
+        FestiveSeason.isActive(state.festiveSeason, date.monthValue, date.dayOfMonth) && TraitCatalog.all.any { traitWeight(it.id) > 0 }
+
+    /**
+     * Whether the festive overlay applies today. Part of the brace-map cache key, so the
+     * wardrobe changes at midnight on 1 December without a settings change to prompt it.
+     */
+    val festiveNow: Boolean get() = isFestive(LocalDate.now())
 
     fun traitWeight(id: String): Int {
         return state.traitWeights[id] ?: (TraitCatalog.find(id)?.defaultPercent ?: 0)
@@ -187,11 +211,30 @@ class IdentityBracesSettings : PersistentStateComponent<IdentityBracesSettings.S
         return map
     }
 
+    /** The weights the scanner rolls against on [date]: the user's, plus the season's when it is on. */
+    fun effectiveTraitWeights(date: LocalDate): List<TraitWeight> {
+        val weights = traitWeights()
+        return if (isFestive(date)) FestiveSeason.apply(weights) else weights
+    }
+
+    /**
+     * One trait's weight with the season's added. Only the scene director asks, and only to
+     * know whether a scene can play at all and how keenly.
+     */
+    fun effectiveTraitWeight(id: String): Int {
+        val own = traitWeight(id)
+        if (!festiveNow) {
+            return own
+        }
+
+        return own + FestiveSeason.overlay.filter { it.id == id }.sumOf { it.percent }
+    }
+
     fun toScanSettings(): ScanSettings = ScanSettings(
         curly = colorCurlyBraces,
         round = colorParentheses,
         square = colorSquareBrackets,
-        traitWeights = traitWeights(),
+        traitWeights = effectiveTraitWeights(LocalDate.now()),
         questionUnmatched = questionUnmatched,
         independentBraces = independentBraces,
         colorByDepth = colorMode == BraceColorMode.Depth,
@@ -199,7 +242,7 @@ class IdentityBracesSettings : PersistentStateComponent<IdentityBracesSettings.S
     )
 
     /** True if any trait that needs space above the line is enabled. */
-    fun anyHeadroomTrait(): Boolean = TraitCatalog.all.any {
+    fun anyHeadroomTrait(): Boolean = festiveNow || TraitCatalog.all.any {
         (it.layer == TraitLayer.Creature || it.layer == TraitLayer.Costume) && traitWeight(it.id) > 0
     }
 

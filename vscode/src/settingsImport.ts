@@ -32,6 +32,7 @@ export interface ImportResult {
 
 const COLOR_MODES = ['palette', 'monochrome', 'depth'] as const;
 const STOCKING_STYLES = ['off', 'twotone', 'garter', 'banded'] as const;
+const FESTIVE_MODES = ['off', 'automatic', 'always'] as const;
 
 /**
  * Settings that exist in Visual Studio and have no meaning here.
@@ -86,6 +87,7 @@ export function importVisualStudioSettings(ini: string): ImportResult {
         decorScale: clamp(int('EarScalePercent', 100), 40, 200) / 100,
         thighHighStyle: STOCKING_STYLES[clamp(int('Stocking', 2), 0, 3)],
         tail: bool('CatgirlTail', true),
+        festiveSeason: FESTIVE_MODES[clamp(int('FestiveSeason', 1), 0, 2)],
 
         traits: readTraits(values),
     };

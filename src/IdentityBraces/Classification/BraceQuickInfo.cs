@@ -119,18 +119,27 @@ namespace IdentityBraces.Classification
 
         /// <remarks>
         /// Two lines: who this is, and what it is. The second is what stops it reading as an
-        /// error message from a tool you did not know you had installed.
+        /// error message from a tool you did not know you had installed. In the festive season
+        /// it also says which list the brace is on — part of its identity, like the name, so
+        /// it agrees with what VS Code and JetBrains say about the same brace.
         /// </remarks>
         private static ContainerElement Introduce(BraceInfo brace)
         {
+            string what = brace.IsMatched ? "an Identity Brace" : "an Identity Brace, unmatched";
+
+            if (IdentityBracesSettings.Current.FestiveNow)
+            {
+                what += BraceNames.IsNice(brace.Identity, brace.IsMatched)
+                    ? " — on the nice list"
+                    : " — on the naughty list";
+            }
+
             return new ContainerElement(
                 ContainerElementStyle.Stacked,
                 new ClassifiedTextElement(
                     new ClassifiedTextRun(PredefinedClassificationTypeNames.Identifier, BraceNames.Of(brace.Identity))),
                 new ClassifiedTextElement(
-                    new ClassifiedTextRun(
-                        PredefinedClassificationTypeNames.Comment,
-                        brace.IsMatched ? "an Identity Brace" : "an Identity Brace, unmatched")));
+                    new ClassifiedTextRun(PredefinedClassificationTypeNames.Comment, what)));
         }
 
         public void Dispose()

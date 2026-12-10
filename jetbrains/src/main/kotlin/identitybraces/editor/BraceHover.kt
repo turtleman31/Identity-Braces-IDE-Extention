@@ -53,7 +53,8 @@ object BraceHover {
                 }
 
                 shownFor = offset
-                val label = HintUtil.createInformationLabel(BraceNames.of(brace.identity))
+                val list = santasList(brace)
+                val label = HintUtil.createInformationLabel(if (list == null) BraceNames.of(brace.identity) else "${BraceNames.of(brace.identity)} — $list")
                 val created = LightweightHint(label)
                 val point = HintManagerImpl.getHintPosition(created, editor, editor.offsetToLogicalPosition(offset), HintManager.ABOVE)
                 HintManagerImpl.getInstanceImpl().showEditorHint(
@@ -69,6 +70,18 @@ object BraceHover {
         }, owner)
     }
 
+    /**
+     * Which list the brace is on, while the festive season is on; null the rest of the year.
+     * The verdict is part of the identity, so it agrees with Visual Studio's and VS Code's.
+     */
+    private fun santasList(brace: BraceInfo): String? {
+        if (!IdentityBracesSettings.instance.festiveNow) {
+            return null
+        }
+
+        return if (BraceNames.isNice(brace.identity, brace.isMatched)) "on the nice list" else "on the naughty list"
+    }
+
     /** Everything there is to know about one brace, for the "who is this" action. */
     fun describe(map: BraceMap, index: Int): String {
         val brace: BraceInfo = map[index]
@@ -78,6 +91,7 @@ object BraceHover {
         parts.add("<b>${BraceNames.of(brace.identity)}</b>")
         parts.add("identity ${brace.identity.toString(16).padStart(16, '0')}")
         parts.add("colour ${brace.colorIndex}, depth ${brace.depth}, ${if (brace.isMatched) "matched" else "unmatched"}")
+        santasList(brace)?.let { parts.add(it) }
 
         val rolled = listOfNotNull(traits.body, traits.creature, traits.costume, traits.motion) + traits.effects
         if (rolled.isEmpty()) {

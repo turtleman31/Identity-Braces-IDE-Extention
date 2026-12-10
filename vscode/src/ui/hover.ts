@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { BraceInfo } from '../core/braceInfo';
-import { nameOf } from '../core/braceNames';
+import { isNice, nameOf } from '../core/braceNames';
 import { findTrait } from '../core/traitCatalog';
 import { TraitIds } from '../core/traitIds';
 import { Decorator } from '../decorator';
@@ -23,7 +23,9 @@ export function registerHover(decorator: Decorator): vscode.Disposable {
                     return undefined;
                 }
 
-                return new vscode.Hover(nameOf(brace.idHi, brace.idLo));
+                const name = nameOf(brace.idHi, brace.idLo);
+                const list = listOf(decorator, brace);
+                return new vscode.Hover(list ? `${name} — ${list}` : name);
             },
         },
     );
@@ -61,7 +63,24 @@ export function describe(decorator: Decorator, document: vscode.TextDocument, po
         rolled.length > 0 ? `traits: ${rolled.join(', ')}` : 'traits: plain',
     ];
 
+    const list = listOf(decorator, brace);
+    if (list) {
+        parts.push(list);
+    }
+
     return parts.join('  ·  ');
+}
+
+/**
+ * Which list the brace is on, while the festive season is on; null the rest of the year. The
+ * verdict itself is part of the identity, so it agrees with Visual Studio's and JetBrains'.
+ */
+function listOf(decorator: Decorator, brace: BraceInfo): string | null {
+    if (!decorator.currentSettings.festive) {
+        return null;
+    }
+
+    return isNice(brace.idHi, brace.idLo, brace.isMatched) ? 'on the nice list' : 'on the naughty list';
 }
 
 function braceAt(

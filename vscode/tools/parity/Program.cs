@@ -35,6 +35,12 @@ internal static class Program
         EmitScan(sb, text, Settings(true, false, 3), "warn3");
         sb.Append(",\n");
         EmitScan(sb, text, Unusable(), "unusable");
+        sb.Append(",\n");
+        EmitScan(sb, text, Festive(ScanSettings.DefaultWeights()), "festive");
+        sb.Append(",\n");
+        EmitScan(sb, text, Festive(Crowded()), "festivefull");
+        sb.Append(",\n");
+        EmitScan(sb, text, Preset("festive"), "festivepreset");
         sb.Append("\n]\n");
 
         string output = args.Length > 1 ? args[1] : DefaultOutput;
@@ -53,8 +59,49 @@ internal static class Program
 
     private static ScanSettings Unusable()
     {
+        return Preset("unusable");
+    }
+
+    /// <summary>
+    /// The December overlay on top of <paramref name="weights"/>. The date is not consulted:
+    /// a fixture that depended on the day it was generated would fail every run in January.
+    /// </summary>
+    private static ScanSettings Festive(IList<TraitWeight> weights)
+    {
         ScanSettings s = ScanSettings.Default;
-        TraitPreset preset = TraitPresets.Find("unusable");
+        s.TraitWeights = FestiveSeason.Apply(weights);
+        return s;
+    }
+
+    /// <summary>
+    /// Creature and costume layers nearly full, so the overlay has to shrink to fit — the one
+    /// path through it with integer division in it, which is where ports disagree.
+    /// </summary>
+    private static IList<TraitWeight> Crowded()
+    {
+        IList<TraitWeight> weights = ScanSettings.DefaultWeights();
+        for (int i = 0; i < weights.Count; i++)
+        {
+            TraitWeight w = weights[i];
+            if (w.Id == TraitIds.Catgirl)
+            {
+                w.Percent = 95;
+            }
+            else if (w.Id == TraitIds.ThighHighs)
+            {
+                w.Percent = 90;
+            }
+
+            weights[i] = w;
+        }
+
+        return weights;
+    }
+
+    private static ScanSettings Preset(string id)
+    {
+        ScanSettings s = ScanSettings.Default;
+        TraitPreset preset = TraitPresets.Find(id);
 
         var weights = new List<TraitWeight>();
         for (int i = 0; i < TraitCatalog.All.Count; i++)
@@ -114,6 +161,7 @@ internal static class Program
 
             sb.Append("]");
             sb.Append(",\"name\":").Append(Quote(BraceNames.Of(b.Identity)));
+            sb.Append(",\"nice\":").Append(BraceNames.IsNice(b.Identity, b.IsMatched) ? 1 : 0);
             sb.Append('}');
         }
 

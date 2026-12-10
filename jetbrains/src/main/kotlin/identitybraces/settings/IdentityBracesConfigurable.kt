@@ -8,6 +8,7 @@ import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.ui.dsl.builder.toNullableProperty
 import com.intellij.util.xmlb.XmlSerializerUtil
+import identitybraces.core.FestiveMode
 
 /**
  * Settings → Editor → Identity Braces. The scalars; the eighty-six traits have a page of
@@ -79,6 +80,10 @@ class IdentityBracesConfigurable : BoundConfigurable("Identity Braces") {
             row("Render mode:") {
                 comboBox(RenderMode.entries).bindItem(state::renderMode.toNullableProperty())
                     .comment("Full draws everything. Text keeps substitutions and motion but nothing drawn beside the glyph. Plain is colours only. A troubleshooting ladder, not a feature.")
+            }
+            row("Festive season:") {
+                comboBox(FestiveMode.entries).bindItem(state::festiveSeason.toNullableProperty())
+                    .comment("Automatic dresses some braces for Christmas from 1 December to 6 January: Santa hats, reindeer, snow on top. Only braces that rolled nothing in a layer pick anything up. For the full party, apply the Festive preset.")
             }
         }
 

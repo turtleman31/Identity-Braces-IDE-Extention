@@ -42,10 +42,11 @@ That is only true if the three implementations agree bit for bit on 64-bit FNV-1
 SplitMix64 finaliser, on every one of the salts, on the order the trait table is walked in,
 and on the lexer's idea of where a string ends. So it is asserted rather than hoped for:
 `src/test/kotlin/identitybraces/core/ParityTest.kt` runs the Kotlin core over
-`../vscode/test/fixtures/sample.txt` in five configurations and compares every field of every
-brace — identity, colour index, depth, partner, parent, all five trait layers and the
-generated name — against `csharp-core.json`, which the C# core produced. One fixture, one
-generator, three consumers. 400 braces, zero mismatches.
+`../vscode/test/fixtures/sample.txt` in eight configurations, three of them festive, and
+compares every field of every brace — identity, colour index, depth, partner, parent, all five
+trait layers, the generated name and which list it is on in December — against
+`csharp-core.json`, which the C# core produced. One fixture, one generator, three consumers.
+640 braces, zero mismatches.
 
 Unlike the TypeScript port this needed no 64-bit arithmetic on 32-bit halves: the JVM has
 `ULong`, so `Hash.kt` is a straight transliteration of the C#, and a 1.17 MB file scans in
@@ -93,13 +94,14 @@ cd jetbrains
 ./gradlew test
 ```
 
-Forty-seven checks in two kinds:
+Fifty-two checks in two kinds:
 
 - **The core**, on a bare JVM: the FNV vectors, the unsigned arithmetic that a signed `Long`
   would get quietly wrong, the lexer's hazards (strings, comments, verbatim and raw strings,
   template literals, the unterminated-quote and Rust-lifetime traps), pair matching, identity
   stability under insertion, body edits, reformatting and renaming, the independent-closer
-  rules, colour distribution, a performance floor, and the C# parity fixture.
+  rules, colour distribution, a performance floor, the C# parity fixture, and the two Christmas
+  scenes, cast and painted frame by frame on a bare image.
 - **The editor**, headless but real: the platform test framework opens an actual `EditorImpl`
   and the tests check that a highlighter lands on every brace and nowhere else, that they
   follow the text as it is edited, that a personality brace is painted transparent and then
@@ -111,7 +113,7 @@ Forty-seven checks in two kinds:
 
 ## Settings
 
-**Settings → Editor → Identity Braces** is the scalars; **→ Traits** is the catalogue of 86.
+**Settings → Editor → Identity Braces** is the scalars; **→ Traits** is the catalogue of 98.
 
 | Setting | Default | Notes |
 |---|---|---|
@@ -128,6 +130,7 @@ Forty-seven checks in two kinds:
 | Tail | on | A tail curling off the bottom right. Overhangs the next cell slightly; it's what makes the glyph read as a creature. |
 | Decoration size (%) | 100 | Multiplier for everything drawn on a brace, independent of the font. |
 | Render mode | Full | `Full` / `Text` (no drawn overlays) / `Plain` (colours only). A troubleshooting ladder. |
+| **Festive season** | Automatic | `Off` / `Automatic` (1 December – 6 January) / `Always`. See [The festive season](#the-festive-season). |
 | **Colour mode** | Palette | `Palette` (32 identity colours) / `Monochrome` (the editor's text colour) / `Depth` (one colour per nesting level). |
 | **Scope spotlight** | off | The pair enclosing the caret stays vivid; every other brace fades. |
 | Spotlight dim (%) | 30 | How visible an out-of-scope brace stays. |
@@ -144,14 +147,29 @@ one there and every open editor picks it up.
 
 ### The Traits page
 
-Eighty-six sliders grouped by layer, each next to the thing it turns on, with a search box and
-the five presets. Two things about it are worth knowing, both inherited from the Visual Studio
+Ninety-eight sliders grouped by layer, each next to the thing it turns on, with a search box and
+the six presets. Two things about it are worth knowing, both inherited from the Visual Studio
 options page. **The layer totals are live**: body, creature, costume and motion share a single
 0–100 roll, so a layer summing past 100 gets scaled down on Apply and the traits at the
 bottom of it become unreachable; the header shows `n / 100` and turns orange when you go
 over. And **both previews are the real renderer** — they call `BraceRenderer`, the same code
 the editor draws with, so they cannot drift from what you will actually get. The strip of 120
 is deliberately held still; motion is previewed in the magnified panel beside it.
+
+### The festive season
+
+From 1 December to 6 January some braces dress up by themselves: reindeer, snowmen,
+gingerbread, Santa hats, fairy lights, candy-cane stripes, Christmas jumpers, snowfall, a
+jingle, snow settling on top, and two scenes. In `snowballfight` two braces on a line throw
+snowballs at each other. In `sleighride` a sleigh pulled by two antlered likenesses of a brace
+runs along the empty end of the line and takes off. The season only fills room your weights
+leave empty. A brace that already rolled something keeps it, a full layer gets nothing, the
+**Off** preset stays plain, and nothing is reshuffled when the season starts or ends. Hovering a `named` brace also tells you
+whether it is on the nice list or the naughty list. The verdict is part of its identity, so
+Visual Studio and VS Code give the same answer.
+
+**Festive season** turns it off or keeps it on all year. For a lot more of it, apply the
+**Festive** preset.
 
 ### Bringing your settings across
 
@@ -171,7 +189,7 @@ across.
 | Enabled | On or off. |
 | Motion | Colours stay, movement stops. |
 | Apply a Trait Preset… | Off / Default / Menagerie / Restless / Unusable. |
-| Traits… | The eighty-six sliders. |
+| Traits… | The ninety-eight sliders. |
 | Identify the Brace at the Caret | Name, identity hash, colour, depth and every trait it rolled. |
 | Import Settings from Visual Studio | The above. |
 
@@ -206,11 +224,11 @@ geometry — but nearly everything the WPF version could do, this can too.
 - **Animation is a Swing timer** at the configured frame rate, repainting only the rectangles
   of the braces that are actually moving. The clock stops when nothing on screen moves and
   costs one check per frame while the tab is hidden.
-- **The scenes are back.** `tableflip`, `swapplaces` and `firebrigade` are absent from VS
-  Code because an extension cannot ask where a character is on screen. Here it can, so a
-  brace flips a table into the empty space beside it, two braces on a line hop over the code
-  between them, and a fire truck drives to a burning brace, sprays it and goes home with the
-  brace still alight. As in Visual Studio, a scene never survives a layout: typing, scrolling
+- **The scenes are back.** `tableflip`, `swapplaces`, `firebrigade`, `snowballfight` and
+  `sleighride` are absent from VS Code because an extension cannot ask where a character is on
+  screen. Here it can, so a brace flips a table into the empty space beside it, two braces on a
+  line hop over the code between them, a fire truck drives to a burning brace, sprays it and
+  goes home with the brace still alight, snowballs fly, and sleighs take off. As in Visual Studio, a scene never survives a layout: typing, scrolling
   or folding strikes the set, and there will be another one along shortly.
 - **`typewriter` works.** The renderer can remember when it first drew a brace, which a
   stateless decoration could not.

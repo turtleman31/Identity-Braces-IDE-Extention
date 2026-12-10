@@ -54,7 +54,7 @@ class InkCanvas(
     /** Milliseconds on the animation clock. */
     private val timeMs: Long,
 
-    private val motionEnabled: Boolean,
+    val motionEnabled: Boolean,
 
     /** Draws another copy of the glyph, offset in ink units. See [glyph]. */
     private val glyphPainter: ((Color, Double, Double, Double) -> Unit)?,

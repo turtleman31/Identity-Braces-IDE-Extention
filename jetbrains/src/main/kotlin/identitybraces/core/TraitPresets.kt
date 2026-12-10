@@ -6,7 +6,7 @@ class TraitPreset(val id: String, val name: String, val description: String, val
 /**
  * Bundles that set every weight at once.
  *
- * Eighty-six individual percentages is not a settings page, it is a spreadsheet. A preset is
+ * Ninety-eight individual percentages is not a settings page, it is a spreadsheet. A preset is
  * how someone gets a coherent look without reading the whole catalogue, and picking one is
  * still just a write to the same weight table — so a preset can be applied and then
  * adjusted, rather than being a mode you are locked into.
@@ -39,6 +39,11 @@ object TraitPresets {
             "Every layer saturated. This is the setting the extension was designed for.",
             buildUnusable(),
         ),
+        TraitPreset(
+            "festive", "Festive",
+            "Reindeer, snowmen, Santa hats and fairy lights, with snow settling on top. Snowball fights and sleigh rides wherever there is room.",
+            buildFestive(),
+        ),
     )
 
     fun find(id: String): TraitPreset? = all.firstOrNull { it.id == id }
@@ -67,6 +72,37 @@ object TraitPresets {
         return weights
     }
 
+    /**
+     * The Christmas wardrobe, plus a few older traits that were already dressed for it. Set
+     * by hand rather than spread: Santa hats should outnumber jumpers, and the snow should be
+     * on more braces than anything else.
+     */
+    private fun buildFestive(): Map<String, Int> = linkedMapOf(
+        TraitIds.QUESTION to 3,
+
+        TraitIds.REINDEER to 8,
+        TraitIds.SNOWMAN to 8,
+        TraitIds.GINGERBREAD to 6,
+        TraitIds.PENGUIN to 4,
+        TraitIds.ANGEL to 3,
+
+        TraitIds.SANTA_HAT to 12,
+        TraitIds.FAIRY_LIGHTS to 8,
+        TraitIds.JUMPER to 6,
+        TraitIds.CANDY_CANE to 5,
+        TraitIds.SCARF to 4,
+        TraitIds.BEANIE to 4,
+
+        TraitIds.SNOWFALL to 8,
+        TraitIds.JINGLE to 5,
+        TraitIds.SPARKLE to 3,
+
+        TraitIds.SNOWCAP to 18,
+        TraitIds.SEASONAL to 8,
+        TraitIds.SNOWBALL_FIGHT to 8,
+        TraitIds.SLEIGH_RIDE to 6,
+    )
+
     private fun buildUnusable(): Map<String, Int> {
         val weights = LinkedHashMap<String, Int>()
         weights.putAll(layerSpread(TraitLayer.Creature, 85))
@@ -92,9 +128,13 @@ object TraitPresets {
      * Layers other than Effect share a single 0–100 roll, so their weights have to sum to
      * the budget rather than each being an independent chance. Spreading rather than setting
      * each to the budget is what stops the first trait in the list swallowing every brace.
+     *
+     * Festive traits are skipped. Counting them would have shrunk every other trait's share
+     * the day they were added, and anyone re-applying Menagerie or Unusable would have had
+     * every brace on screen reshuffled by a Christmas update they never asked for.
      */
     private fun layerSpread(layer: TraitLayer, budget: Int): Map<String, Int> {
-        val members = TraitCatalog.all.filter { it.layer == layer }
+        val members = TraitCatalog.all.filter { it.layer == layer && !it.festive }
         if (members.isEmpty()) {
             return emptyMap()
         }

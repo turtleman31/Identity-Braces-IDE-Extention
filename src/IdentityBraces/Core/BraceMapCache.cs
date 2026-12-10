@@ -31,6 +31,11 @@ namespace IdentityBraces.Core
         private BraceMap _previousMap = BraceMap.Empty;
         private int _settingsVersion = -1;
 
+        // Part of the key alongside the settings version. The festive overlay changes the
+        // scan without anybody touching a setting — the calendar does it — so a map scanned
+        // on 30 November must not be served on 1 December.
+        private bool _festive;
+
         public static BraceMapCache GetOrCreate(ITextBuffer buffer)
         {
             return buffer.Properties.GetOrCreateSingletonProperty(
@@ -41,10 +46,11 @@ namespace IdentityBraces.Core
         public BraceMap Get(ITextSnapshot snapshot)
         {
             IdentityBracesSettings settings = IdentityBracesSettings.Current;
+            bool festive = settings.FestiveNow;
 
             lock (_gate)
             {
-                if (_settingsVersion == settings.Version)
+                if (_settingsVersion == settings.Version && _festive == festive)
                 {
                     if (ReferenceEquals(_snapshot, snapshot))
                     {
@@ -72,7 +78,7 @@ namespace IdentityBraces.Core
 
             lock (_gate)
             {
-                if (_settingsVersion != settings.Version)
+                if (_settingsVersion != settings.Version || _festive != festive)
                 {
                     // Settings changed: every cached map is stale, not just the older one.
                     _previousSnapshot = null;
@@ -87,6 +93,7 @@ namespace IdentityBraces.Core
                 _snapshot = snapshot;
                 _map = map;
                 _settingsVersion = settings.Version;
+                _festive = festive;
             }
 
             return map;

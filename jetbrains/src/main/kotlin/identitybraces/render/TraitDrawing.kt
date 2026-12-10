@@ -61,6 +61,8 @@ object TraitDrawing {
         TraitIds.GRAVITY,
         TraitIds.FLEE_CURSOR,
         TraitIds.STAGE_FRIGHT,
+        TraitIds.JINGLE,
+        TraitIds.CANDY_CANE,
 
         // Not drawn at all: the name arrives through an editor hint, because a drawn overlay
         // sits above the text and making it hit-testable would have it swallow the clicks
@@ -69,11 +71,24 @@ object TraitDrawing {
     )
 
     /** The scene traits, implemented by the director rather than by a painter. */
-    private val scenes: Set<String> = setOf(TraitIds.SWAP_PLACES, TraitIds.TABLE_FLIP, TraitIds.FIRE_BRIGADE)
+    private val scenes: Set<String> = setOf(
+        TraitIds.SWAP_PLACES,
+        TraitIds.TABLE_FLIP,
+        TraitIds.FIRE_BRIGADE,
+        TraitIds.SNOWBALL_FIGHT,
+        TraitIds.SLEIGH_RIDE,
+    )
 
     fun hasPainter(id: String?): Boolean = id != null && painters.containsKey(id)
 
     /** Whether this trait actually does anything in this port. */
+    /**
+     * True for the effects painted after the costume and creature rather than before them.
+     * Effects go first because most are backdrops; snow lies on top of whatever the brace is
+     * wearing.
+     */
+    fun drawsOnTop(id: String): Boolean = id == TraitIds.SNOWCAP
+
     fun isImplemented(id: String): Boolean = painters.containsKey(id) || styled.contains(id) || scenes.contains(id)
 
     fun paint(id: String?, canvas: InkCanvas) {

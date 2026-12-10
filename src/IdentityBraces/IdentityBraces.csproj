@@ -16,7 +16,7 @@
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <LangVersion>7.3</LangVersion>
     <!-- Build and revision are stamped automatically; see the StampVsixVersion target. -->
-    <IdentityBracesMajorMinor>1.2</IdentityBracesMajorMinor>
+    <IdentityBracesMajorMinor>1.3</IdentityBracesMajorMinor>
     <FileAlignment>512</FileAlignment>
     <GeneratePkgDefFile>true</GeneratePkgDefFile>
     <UseCodebase>true</UseCodebase>
@@ -70,6 +70,8 @@
     <Compile Include="Adornments\Scenes\TableFlipScene.cs" />
     <Compile Include="Adornments\Scenes\SwapPlacesScene.cs" />
     <Compile Include="Adornments\Scenes\FireBrigadeScene.cs" />
+    <Compile Include="Adornments\Scenes\SleighRideScene.cs" />
+    <Compile Include="Adornments\Scenes\SnowballFightScene.cs" />
     <Compile Include="Adornments\BraceLineTransformSource.cs" />
     <Compile Include="Adornments\BraceVisual.cs" />
     <Compile Include="Adornments\BraceVisualFactory.cs" />
@@ -104,6 +106,7 @@
     <Compile Include="Core\BraceNames.cs" />
     <Compile Include="Core\TraitTable.cs" />
     <Compile Include="Core\TraitPresets.cs" />
+    <Compile Include="Core\FestiveSeason.cs" />
     <Compile Include="Core\BraceKind.cs" />
     <Compile Include="Core\BraceMap.cs" />
     <Compile Include="Core\BraceMapCache.cs" />

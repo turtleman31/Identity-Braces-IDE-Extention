@@ -72,6 +72,26 @@ namespace IdentityBraces.Core
             }
         }
 
+        private const ulong ListSalt = 0x5A17A5C1A05UL;
+
+        /// <summary>
+        /// Which list this brace is on. Shown on hover in December, next to its name.
+        /// </summary>
+        /// <remarks>
+        /// Three in four are nice. A brace with no partner is always naughty — the same
+        /// verdict as drawing it as <c>?</c>, and for the same reason: it is the one brace on
+        /// screen that has actually done something wrong.
+        /// <para>
+        /// Pure, like the name. The date decides whether the list is <em>shown</em>, which is
+        /// the hover's business; which list a brace is on does not change with the calendar,
+        /// so two people hovering it on different days still agree.
+        /// </para>
+        /// </remarks>
+        public static bool IsNice(ulong identity, bool isMatched)
+        {
+            return isMatched && Hash.ToUnitInterval(Hash.Mix(identity, ListSalt)) < 0.75;
+        }
+
         private static string Pick(string[] from, ulong identity, ulong salt)
         {
             return from[Hash.ToIndex(Hash.Mix(identity, salt), from.Length)];

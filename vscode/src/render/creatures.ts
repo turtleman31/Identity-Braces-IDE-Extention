@@ -50,6 +50,80 @@ export function registerCreatures(map: Map<string, Painter>): void {
     map.set(TraitIds.Spider, spider);
     map.set(TraitIds.Cthulhu, cthulhu);
     map.set(TraitIds.Pirate, pirate);
+    map.set(TraitIds.Reindeer, reindeer);
+    map.set(TraitIds.Snowman, snowman);
+    map.set(TraitIds.Gingerbread, gingerbread);
+}
+
+const ANTLER = '#A0703C';
+const NOSE_RED = '#E0342F';
+const CARROT = '#F08A24';
+const TWIG = '#8B5A2B';
+const ICING = '#FFF6EC';
+const GUMDROP_RED = '#E0342F';
+const GUMDROP_GREEN = '#3BAA5C';
+
+/** The colour a gingerbread brace is baked to. Applied to the glyph in braceStyle. */
+export const GINGER = '#C27A3A';
+
+/**
+ * Which side a brace's point is on: -1 for an opener, whose point faces left, 1 for a
+ * closer. A brace has no face, but it has a point halfway down, and on a creature that point
+ * is the snout — the reindeer's nose and the snowman's carrot both sit on it.
+ */
+function front(c: SvgContext): number {
+    return c.character === '{' || c.character === '(' || c.character === '[' ? -1 : 1;
+}
+
+/**
+ * Branching antlers, and a red nose on the brace's point that glows. The glow is a larger
+ * dot breathing behind the nose rather than the nose itself pulsing: a dot that changes size
+ * at this scale reads as a blinking indicator, one that stays put with a halo reads as a nose.
+ */
+function reindeer(c: SvgContext): void {
+    for (const side of [-1, 1]) {
+        c.stroke(ANTLER, 0.09, c.p(side * 0.16, -0.02), c.p(side * 0.3, -0.4), c.p(side * 0.4, -0.74));
+        c.stroke(ANTLER, 0.08, c.p(side * 0.26, -0.3), c.p(side * 0.52, -0.42));
+        c.stroke(ANTLER, 0.08, c.p(side * 0.35, -0.58), c.p(side * 0.2, -0.78));
+    }
+
+    const x = front(c) * 0.36;
+    const glow = 0.25 + 0.75 * c.swing(1.8);
+    c.group(`opacity="${(0.44 * glow).toFixed(2)}"`);
+    c.dot('#FF5A48', x, 0.5, 0.21);
+    c.endGroup();
+    c.dot(NOSE_RED, x, 0.5, 0.12);
+}
+
+/** Coal eyes, a carrot nose out of the brace's point, and twig arms. */
+function snowman(c: SvgContext): void {
+    const f = front(c);
+
+    // Pale rims, or the coal disappears on a dark theme.
+    c.dot(PALE, -0.13, 0.16, 0.11);
+    c.dot(PALE, 0.13, 0.16, 0.11);
+    c.dot(DARK, -0.13, 0.16, 0.07);
+    c.dot(DARK, 0.13, 0.16, 0.07);
+
+    c.triangle(CARROT, f * 0.28, 0.43, f * 0.28, 0.57, f * 0.64, 0.5);
+
+    // The arm on the carrot's side sits lower, so the two never cross.
+    c.stroke(TWIG, 0.08, c.p(f * 0.3, 0.74), c.p(f * 0.64, 0.86));
+    c.stroke(TWIG, 0.07, c.p(f * 0.52, 0.81), c.p(f * 0.6, 0.68));
+    c.stroke(TWIG, 0.08, c.p(-f * 0.3, 0.56), c.p(-f * 0.66, 0.42));
+    c.stroke(TWIG, 0.07, c.p(-f * 0.54, 0.46), c.p(-f * 0.6, 0.3));
+}
+
+/**
+ * Icing at both ends and two gumdrop buttons. The glyph itself is baked ginger by
+ * {@link module:render/braceStyle}, because a recolouring belongs on the glyph and this
+ * overlay only ever draws beside it.
+ */
+function gingerbread(c: SvgContext): void {
+    c.stroke(ICING, 0.07, c.p(-0.2, 0.1), c.p(-0.1, 0.03), c.p(0.0, 0.1), c.p(0.1, 0.03), c.p(0.2, 0.1));
+    c.stroke(ICING, 0.07, c.p(-0.2, 0.92), c.p(-0.1, 0.85), c.p(0.0, 0.92), c.p(0.1, 0.85), c.p(0.2, 0.92));
+    c.dot(GUMDROP_RED, 0.02, 0.36, 0.09);
+    c.dot(GUMDROP_GREEN, 0.02, 0.66, 0.09);
 }
 
 /** Two ears with a slanted base, so they read as ears rather than horns. */

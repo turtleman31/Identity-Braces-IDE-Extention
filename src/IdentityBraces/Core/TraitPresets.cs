@@ -17,7 +17,7 @@ namespace IdentityBraces.Core
     /// Bundles that set every weight at once.
     /// </summary>
     /// <remarks>
-    /// Eighty-five individual percentages is not a settings page, it is a spreadsheet. A
+    /// Ninety-eight individual percentages is not a settings page, it is a spreadsheet. A
     /// preset is how someone gets a coherent look without reading the whole catalogue, and
     /// picking one is still just a write to the same weight table — so a preset can be
     /// applied and then adjusted, rather than being a mode you are locked into.
@@ -71,6 +71,14 @@ namespace IdentityBraces.Core
                 Description = "Every layer saturated. This is the setting the extension was designed for.",
                 Weights = BuildUnusable(),
             },
+
+            new TraitPreset
+            {
+                Id = "festive",
+                Name = "Festive",
+                Description = "Reindeer, snowmen, Santa hats and fairy lights, with snow settling on top. Snowball fights and sleigh rides wherever there is room.",
+                Weights = BuildFestive(),
+            },
         };
 
         public static TraitPreset Find(string id)
@@ -95,6 +103,45 @@ namespace IdentityBraces.Core
             weights[TraitIds.Question] = 5;
             weights[TraitIds.ColourCycle] = 10;
             return weights;
+        }
+
+        /// <summary>
+        /// The Christmas wardrobe, plus a few older traits that were already dressed for it.
+        /// </summary>
+        /// <remarks>
+        /// Set by hand rather than spread, because it is a costume party rather than a
+        /// saturation test: Santa hats should outnumber jumpers, and the snow should be on
+        /// more braces than anything else. Each shared layer stays well under 100, so a brace
+        /// in plain clothes is still the commonest thing on screen.
+        /// </remarks>
+        private static Dictionary<string, int> BuildFestive()
+        {
+            return new Dictionary<string, int>
+            {
+                { TraitIds.Question, 3 },
+
+                { TraitIds.Reindeer, 8 },
+                { TraitIds.Snowman, 8 },
+                { TraitIds.Gingerbread, 6 },
+                { TraitIds.Penguin, 4 },
+                { TraitIds.Angel, 3 },
+
+                { TraitIds.SantaHat, 12 },
+                { TraitIds.FairyLights, 8 },
+                { TraitIds.Jumper, 6 },
+                { TraitIds.CandyCane, 5 },
+                { TraitIds.Scarf, 4 },
+                { TraitIds.Beanie, 4 },
+
+                { TraitIds.Snowfall, 8 },
+                { TraitIds.Jingle, 5 },
+                { TraitIds.Sparkle, 3 },
+
+                { TraitIds.Snowcap, 18 },
+                { TraitIds.Seasonal, 8 },
+                { TraitIds.SnowballFight, 8 },
+                { TraitIds.SleighRide, 6 },
+            };
         }
 
         private static Dictionary<string, int> BuildUnusable()
@@ -125,13 +172,19 @@ namespace IdentityBraces.Core
         /// the budget rather than each being an independent chance. Spreading rather than
         /// setting each to the budget is what stops the first trait in the list swallowing
         /// every brace.
+        /// <para>
+        /// Festive traits are skipped. Counting them would have shrunk every other trait's
+        /// share the day they were added, and anyone re-applying Menagerie or Unusable would
+        /// have had every brace on screen reshuffled by a Christmas update they never asked
+        /// for.
+        /// </para>
         /// </remarks>
         private static Dictionary<string, int> BuildLayerSpread(TraitLayer layer, int budget)
         {
             var members = new List<TraitInfo>();
             for (int i = 0; i < TraitCatalog.All.Count; i++)
             {
-                if (TraitCatalog.All[i].Layer == layer)
+                if (TraitCatalog.All[i].Layer == layer && !TraitCatalog.All[i].Festive)
                 {
                     members.Add(TraitCatalog.All[i]);
                 }

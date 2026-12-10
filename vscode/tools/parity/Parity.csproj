@@ -20,6 +20,7 @@
     <Compile Include="..\..\..\src\IdentityBraces\Core\TraitRoll.cs" />
     <Compile Include="..\..\..\src\IdentityBraces\Core\TraitTable.cs" />
     <Compile Include="..\..\..\src\IdentityBraces\Core\TraitPresets.cs" />
+    <Compile Include="..\..\..\src\IdentityBraces\Core\FestiveSeason.cs" />
     <Compile Include="..\..\..\src\IdentityBraces\Core\BraceNames.cs" />
     <Compile Include="..\..\..\src\IdentityBraces\Core\ScanSettings.cs" />
     <Compile Include="..\..\..\src\IdentityBraces\Core\BraceScanner.cs" />

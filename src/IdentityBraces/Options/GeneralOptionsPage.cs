@@ -105,6 +105,11 @@ namespace IdentityBraces.Options
         public bool CatgirlTail { get; set; }
 
         [Category(CategoryPersonalities)]
+        [DisplayName("Festive season")]
+        [Description("Automatic dresses a few braces for Christmas from 1 December to 6 January: Santa hats, reindeer, snow on top, the odd snowball fight. It only fills room your own trait weights leave free, so no brace you already had changes. Always keeps it up all year; Off never adds it. The Festive preset on the Traits page is the full party.")]
+        public IdentityBraces.Core.FestiveMode Festive { get; set; }
+
+        [Category(CategoryPersonalities)]
         [DisplayName("Reserve space for cat ears")]
         [Description("Makes lines carrying a catgirl brace physically taller so the ears have room. Off by default: this is the only setting that changes the document's height, so it is the only one that can disturb the editor's layout. With it off the ears simply overhang the line above.")]
         public bool ReserveEarSpace { get; set; }
@@ -178,6 +183,7 @@ namespace IdentityBraces.Options
             EarScalePercent = settings.EarScalePercent;
             Stocking = settings.Stocking;
             CatgirlTail = settings.CatgirlTail;
+            Festive = settings.Festive;
             ReserveEarSpace = settings.ReserveEarSpace;
             DiagnosticLog = settings.DiagnosticLog;
             EnableMotion = settings.EnableMotion;
@@ -206,6 +212,7 @@ namespace IdentityBraces.Options
             settings.EarScalePercent = EarScalePercent;
             settings.Stocking = Stocking;
             settings.CatgirlTail = CatgirlTail;
+            settings.Festive = Festive;
             settings.ReserveEarSpace = ReserveEarSpace;
             settings.DiagnosticLog = DiagnosticLog;
             settings.EnableMotion = EnableMotion;

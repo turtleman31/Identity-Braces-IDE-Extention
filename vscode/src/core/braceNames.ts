@@ -65,6 +65,20 @@ export function nameOf(hi: number, lo: number): string {
     }
 }
 
+const LIST_SALT = u64('0x5A17A5C1A05');
+
+/**
+ * Which list this brace is on. Shown on hover in December, next to its name.
+ *
+ * Three in four are nice. A brace with no partner is always naughty — the same verdict as
+ * drawing it as `?`, and for the same reason: it is the one brace on screen that has actually
+ * done something wrong. Pure, like the name: the date decides whether the list is *shown*,
+ * never which list a brace is on.
+ */
+export function isNice(hi: number, lo: number, isMatched: boolean): boolean {
+    return isMatched && roll(hi, lo, LIST_SALT) < 0.75;
+}
+
 function pick(from: readonly string[], hi: number, lo: number, salt: U64): string {
     return from[rollIndex(hi, lo, salt, from.length)];
 }

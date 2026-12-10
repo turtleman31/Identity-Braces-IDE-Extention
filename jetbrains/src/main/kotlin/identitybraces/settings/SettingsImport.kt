@@ -1,5 +1,6 @@
 package identitybraces.settings
 
+import identitybraces.core.FestiveMode
 import identitybraces.core.TraitCatalog
 import identitybraces.core.TraitIds
 import identitybraces.render.TraitDrawing
@@ -84,6 +85,11 @@ object SettingsImport {
             else -> StockingStyle.Garter
         }
         state.catgirlTail = bool("CatgirlTail", true)
+        state.festiveSeason = when (int("FestiveSeason", 1)) {
+            0 -> FestiveMode.Off
+            2 -> FestiveMode.Always
+            else -> FestiveMode.Automatic
+        }
         state.maxFileLength = int("MaxFileLength", 1_000_000)
         state.renderMode = current.renderMode
 

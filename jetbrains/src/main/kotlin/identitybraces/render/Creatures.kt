@@ -31,6 +31,18 @@ object Creatures {
     /** Creatures that make the glyph itself translucent rather than adding to it. */
     val glyphOpacity: Map<String, Double> = mapOf(TraitIds.GHOST to 0.55)
 
+    /** The colour a gingerbread brace is baked to. Applied to the glyph in [BraceStyle]. */
+    val GINGER: Color = Color(0xC27A3A)
+
+    private val ANTLER = Color(0xA0703C)
+    private val NOSE_RED = Color(0xE0342F)
+    private val NOSE_GLOW = Color(0xFF5A48)
+    private val CARROT = Color(0xF08A24)
+    private val TWIG = Color(0x8B5A2B)
+    private val ICING = Color(0xFFF6EC)
+    private val GUMDROP_RED = Color(0xE0342F)
+    private val GUMDROP_GREEN = Color(0x3BAA5C)
+
     fun register(map: MutableMap<String, Painter>) {
         map[TraitIds.CATGIRL] = ::cat
         map[TraitIds.BUNNY] = ::bunny
@@ -57,6 +69,66 @@ object Creatures {
         map[TraitIds.SPIDER] = ::spider
         map[TraitIds.CTHULHU] = ::cthulhu
         map[TraitIds.PIRATE] = ::pirate
+        map[TraitIds.REINDEER] = ::reindeer
+        map[TraitIds.SNOWMAN] = ::snowman
+        map[TraitIds.GINGERBREAD] = ::gingerbread
+    }
+
+    /**
+     * Which side a brace's point is on: -1 for an opener, whose point faces left, 1 for a
+     * closer. A brace has no face, but it has a point halfway down, and on a creature that
+     * point is the snout — the reindeer's nose and the snowman's carrot both sit on it.
+     */
+    private fun front(c: InkCanvas): Double = if (c.character == '{' || c.character == '(' || c.character == '[') -1.0 else 1.0
+
+    /**
+     * Branching antlers, and a red nose on the brace's point that glows. The glow is a larger
+     * dot breathing behind the nose rather than the nose itself pulsing: a dot that changes
+     * size at this scale reads as a blinking indicator, one that stays put with a halo reads
+     * as a nose.
+     */
+    private fun reindeer(c: InkCanvas) {
+        for (side in intArrayOf(-1, 1)) {
+            c.stroke(ANTLER, 0.09, c.p(side * 0.16, -0.02), c.p(side * 0.3, -0.4), c.p(side * 0.4, -0.74))
+            c.stroke(ANTLER, 0.08, c.p(side * 0.26, -0.3), c.p(side * 0.52, -0.42))
+            c.stroke(ANTLER, 0.08, c.p(side * 0.35, -0.58), c.p(side * 0.2, -0.78))
+        }
+
+        val x = front(c) * 0.36
+        c.group(0.44 * (0.25 + 0.75 * c.swing(1.8)))
+        c.dot(NOSE_GLOW, x, 0.5, 0.21)
+        c.endGroup()
+        c.dot(NOSE_RED, x, 0.5, 0.12)
+    }
+
+    /** Coal eyes, a carrot nose out of the brace's point, and twig arms. */
+    private fun snowman(c: InkCanvas) {
+        val f = front(c)
+
+        // Pale rims, or the coal disappears on a dark theme.
+        c.dot(PALE, -0.13, 0.16, 0.11)
+        c.dot(PALE, 0.13, 0.16, 0.11)
+        c.dot(DARK, -0.13, 0.16, 0.07)
+        c.dot(DARK, 0.13, 0.16, 0.07)
+
+        c.triangle(CARROT, f * 0.28, 0.43, f * 0.28, 0.57, f * 0.64, 0.5)
+
+        // The arm on the carrot's side sits lower, so the two never cross.
+        c.stroke(TWIG, 0.08, c.p(f * 0.3, 0.74), c.p(f * 0.64, 0.86))
+        c.stroke(TWIG, 0.07, c.p(f * 0.52, 0.81), c.p(f * 0.6, 0.68))
+        c.stroke(TWIG, 0.08, c.p(-f * 0.3, 0.56), c.p(-f * 0.66, 0.42))
+        c.stroke(TWIG, 0.07, c.p(-f * 0.54, 0.46), c.p(-f * 0.6, 0.3))
+    }
+
+    /**
+     * Icing at both ends and two gumdrop buttons. The glyph itself is baked [GINGER] by
+     * [BraceStyle], because a recolouring belongs on the glyph and this only draws beside it.
+     */
+    private fun gingerbread(c: InkCanvas) {
+        c.stroke(ICING, 0.07, c.p(-0.2, 0.1), c.p(-0.1, 0.03), c.p(0.0, 0.1), c.p(0.1, 0.03), c.p(0.2, 0.1))
+        c.stroke(ICING, 0.07, c.p(-0.2, 0.92), c.p(-0.1, 0.85), c.p(0.0, 0.92), c.p(0.1, 0.85), c.p(0.2, 0.92))
+        c.dot(GUMDROP_RED, 0.02, 0.36, 0.09)
+        c.dot(GUMDROP_GREEN, 0.02, 0.66, 0.09)
     }
 
     /** Two ears with a slanted base, so they read as ears rather than horns. */

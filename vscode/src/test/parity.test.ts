@@ -2,9 +2,11 @@ import * as assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { test } from 'node:test';
-import { nameOf } from '../core/braceNames';
+import { isNice, nameOf } from '../core/braceNames';
 import { scanBraces } from '../core/braceScanner';
-import { defaultScanSettings, weightsFrom } from '../core/scanSettings';
+import { applyFestive } from '../core/festiveSeason';
+import { defaultScanSettings, defaultWeights, weightsFrom } from '../core/scanSettings';
+import { TraitIds } from '../core/traitIds';
 import { findPreset, presetWeights } from '../core/traitPresets';
 
 /**
@@ -42,18 +44,36 @@ function scenarios() {
         return s;
     };
 
-    const unusable = () => {
+    const preset = (id: string) => {
         const s = defaultScanSettings();
-        s.traitWeights = weightsFrom(presetWeights(findPreset('unusable')!));
+        s.traitWeights = weightsFrom(presetWeights(findPreset(id)!));
         return s;
     };
+
+    // The December overlay, with the date left out: the fixture must not depend on the day
+    // it was generated.
+    const festive = (weights: ReturnType<typeof defaultWeights>) => {
+        const s = defaultScanSettings();
+        s.traitWeights = applyFestive(weights);
+        return s;
+    };
+
+    // Creature and costume nearly full, so the overlay has to shrink to fit — the one path
+    // through it with integer division in it.
+    const crowded = () =>
+        defaultWeights().map((w) =>
+            w.id === TraitIds.Catgirl ? { ...w, percent: 95 } : w.id === TraitIds.ThighHighs ? { ...w, percent: 90 } : w,
+        );
 
     return [
         { label: 'default', settings: settings(true, false, 0) },
         { label: 'shared', settings: settings(false, false, 0) },
         { label: 'depth', settings: settings(true, true, 0) },
         { label: 'warn3', settings: settings(true, false, 3) },
-        { label: 'unusable', settings: unusable() },
+        { label: 'unusable', settings: preset('unusable') },
+        { label: 'festive', settings: festive(defaultWeights()) },
+        { label: 'festivefull', settings: festive(crowded()) },
+        { label: 'festivepreset', settings: preset('festive') },
     ];
 }
 
@@ -91,6 +111,7 @@ test('the TypeScript core agrees with the C# core, brace for brace', () => {
                 mo: brace.traits.motion,
                 ef: brace.traits.effects.slice(),
                 name: nameOf(brace.idHi, brace.idLo),
+                nice: isNice(brace.idHi, brace.idLo, brace.isMatched) ? 1 : 0,
             };
 
             assert.deepEqual(mine, want.braces[j], `${want.label}: brace ${j} at offset ${brace.position}`);

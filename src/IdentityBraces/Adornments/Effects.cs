@@ -37,6 +37,44 @@ namespace IdentityBraces.Adornments
             map[TraitIds.Distressed] = Distressed;
             map[TraitIds.Mitosis] = Mitosis;
             map[TraitIds.BuildReactive] = BuildReactive;
+            map[TraitIds.Snowcap] = Snowcap;
+        }
+
+        private static readonly Color Snow = Color.FromRgb(0xF4, 0xF8, 0xFC);
+        private static readonly Color SnowShadow = Color.FromRgb(0x9D, 0xB4, 0xC8);
+
+        /// <summary>
+        /// Snow settled on the top of the brace, deepening as the session goes on.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// Two parts. The top of the stroke is recoloured with a clipped copy of the glyph —
+        /// the thigh-highs technique — so the snow lies exactly on the stroke and nowhere
+        /// else. Above it sits a small drift, three mounds over a blue-grey shadow.
+        /// </para>
+        /// <para>
+        /// The shadow is there for light themes. White snow on a white editor would make the
+        /// top of the brace disappear, and a brace that is genuinely invisible is the one
+        /// failure this extension treats as unacceptable: with the shadow the drift has an
+        /// edge on any background, and the recoloured band never covers more than the top
+        /// fifth of the stroke.
+        /// </para>
+        /// <para>
+        /// Drawn after the costume and creature layers rather than with the other effects,
+        /// which are backdrops — snow under a Santa hat's fur is not snow on top.
+        /// </para>
+        /// </remarks>
+        private static void Snowcap(BraceDrawContext c)
+        {
+            double depth = 0.10 + Math.Min(0.12, SessionMinutes() * 0.004);
+            c.ClipGlyphBand(Snow, -0.10, depth);
+
+            c.Dot(SnowShadow, -0.10, 0.01, 0.09);
+            c.Dot(SnowShadow, 0.06, -0.02, 0.11);
+            c.Dot(SnowShadow, 0.20, 0.02, 0.08);
+            c.Dot(Snow, -0.10, -0.02, 0.09);
+            c.Dot(Snow, 0.06, -0.05, 0.11);
+            c.Dot(Snow, 0.20, -0.01, 0.08);
         }
 
         private static readonly Color CelebrationGreen = Color.FromRgb(0x4C, 0xC2, 0x5E);
@@ -336,6 +374,10 @@ namespace IdentityBraces.Adornments
         }
 
         /// <summary>A seasonal accent: a pumpkin dot, a snowflake, a heart.</summary>
+        /// <remarks>
+        /// The snowflake used to be a pale dot like the rest. It is three crossed strokes now,
+        /// which is the least that can still be called a snowflake at six pixels across.
+        /// </remarks>
         private static void Seasonal(BraceDrawContext c)
         {
             int month = DateTime.Now.Month;
@@ -347,7 +389,8 @@ namespace IdentityBraces.Adornments
             }
             else if (month == 12 || month == 1)
             {
-                accent = Color.FromRgb(0xCF, 0xE8, 0xF7);
+                Snowflake(c, Color.FromRgb(0xCF, 0xE8, 0xF7), 0.42, -0.16, 0.15);
+                return;
             }
             else if (month == 2)
             {
@@ -359,6 +402,18 @@ namespace IdentityBraces.Adornments
             }
 
             c.Dot(accent, 0.42, -0.16, 0.13);
+        }
+
+        /// <summary>Three strokes crossing at sixty degrees.</summary>
+        private static void Snowflake(BraceDrawContext c, Color color, double cx, double cy, double r)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                double angle = i * Math.PI / 3;
+                double dx = Math.Cos(angle) * r;
+                double dy = Math.Sin(angle) * r;
+                c.Stroke(color, 0.06, c.P(cx - dx, cy - dy), c.P(cx + dx, cy + dy));
+            }
         }
 
         private static readonly DateTime SessionStart = DateTime.UtcNow;

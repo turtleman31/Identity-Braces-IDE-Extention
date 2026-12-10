@@ -107,6 +107,9 @@ object BraceStyle {
     private val SULK_GREY = Color(0x8A8A92)
     private val STOCKING_BODY = Color(0x7B7490)
     private val STOCKING_WELT = Color(0xC6BFD4)
+    private val CANE_RED = Color(0xD7263D)
+    private val CANE_CREAM = Color(0xF6EDE4)
+    private val SNOW = Color(0xF4F8FC)
 
     private const val TILT_SALT: ULong = 0x7117EDuL
     private const val DRUNK_SALT: ULong = 0xD204070uL
@@ -138,6 +141,12 @@ object BraceStyle {
             animated = true
         }
 
+        // Baked. The one creature that recolours the brace rather than adding to it, and
+        // colour cycling loses to it: a cake does not change colour.
+        if (traits.creature == TraitIds.GINGERBREAD) {
+            color = Creatures.GINGER
+        }
+
         // ---- effects that recolour or wear the glyph down ----
 
         if (traits.hasEffect(TraitIds.NOCTURNAL)) {
@@ -163,6 +172,9 @@ object BraceStyle {
             animated = applyMotion(traits.motion, brace, context, ops) || animated
             if (traits.motion == TraitIds.SPIN || traits.motion == TraitIds.FLIP) {
                 originY = 0.5
+            } else if (traits.motion == TraitIds.JINGLE) {
+                // A bell hangs from the top. Swinging from the baseline it would read as a wobble.
+                originY = 0.1
             }
 
             val fade = motionOpacity(traits.motion, context.timeMs)
@@ -238,7 +250,7 @@ object BraceStyle {
             if (roll(brace, EMPHASIS_SALT) < 0.5) bold = true else italic = true
         }
 
-        val bands = if (settings.renderMode == RenderMode.Plain) emptyList() else bands(traits, color, settings, context.unitPx)
+        val bands = if (settings.renderMode == RenderMode.Plain) emptyList() else bands(traits, color, settings, context.unitPx, context.sessionMinutes)
 
         if (context.dim) {
             opacity *= settings.spotlightDim
@@ -344,6 +356,11 @@ object BraceStyle {
                 return true
             }
 
+            TraitIds.JINGLE -> {
+                ops.add(Op.Rotate(jingleAngle(phase(t, 1.8))))
+                return true
+            }
+
             TraitIds.WAVE -> {
                 // The phase comes from the brace's own identity, so neighbours move in
                 // sequence and the motion appears to travel along the line.
@@ -381,7 +398,38 @@ object BraceStyle {
      * exactly as wide as the stroke it clothes at every font size — which is the whole reason
      * it reads as clothing.
      */
-    private fun bands(traits: BraceTraits, color: Color, settings: StyleSettings, unitPx: Double): List<Band> {
+    private fun bands(traits: BraceTraits, color: Color, settings: StyleSettings, unitPx: Double, sessionMinutes: Double): List<Band> {
+        val bands = costumeBands(traits, color, settings, unitPx)
+
+        if (!traits.hasEffect(TraitIds.SNOWCAP)) {
+            return bands
+        }
+
+        // Painted last, so it lies over a candy cane's top stripe rather than under it, and
+        // deepens as the session goes on.
+        val depth = 0.1 + min(0.12, sessionMinutes * 0.004)
+        return bands + Band(SNOW, -0.1, depth)
+    }
+
+    private fun costumeBands(traits: BraceTraits, color: Color, settings: StyleSettings, unitPx: Double): List<Band> {
+        if (traits.costume == TraitIds.CANDY_CANE) {
+            // The red stripes are the wider ones: on a light theme the cream all but
+            // vanishes, and a brace that is two-thirds red still reads as a brace rather than
+            // as a dotted line.
+            val unit = max(unitPx, 1.0)
+            val red = max(2 / unit, 0.16)
+            val cream = max(1.5 / unit, 0.1)
+            val stripes = ArrayList<Band>()
+            var y = -0.1
+            while (y < 1.15) {
+                stripes.add(Band(CANE_RED, y, y + red))
+                stripes.add(Band(CANE_CREAM, y + red, y + red + cream))
+                y += red + cream
+            }
+
+            return stripes
+        }
+
         if (traits.costume == TraitIds.THIGH_HIGHS && settings.stocking != StockingStyle.Off) {
             // A stripe under two device pixels averages into its neighbours and reads as a
             // smear, so the welt has a floor expressed in ink units.
@@ -418,4 +466,19 @@ object BraceStyle {
     }
 
     private fun easeOut(t: Double): Double = 1 - (1 - t) * (1 - t)
+
+    /** Two quick shakes, like a bell, then a rest — the WPF original's keyframes. */
+    private fun jingleAngle(p: Double): Double {
+        for (i in 1 until JINGLE_KEYS.size) {
+            val (at, value) = JINGLE_KEYS[i]
+            if (p <= at) {
+                val (prevAt, prevValue) = JINGLE_KEYS[i - 1]
+                return prevValue + (value - prevValue) * (p - prevAt) / (at - prevAt)
+            }
+        }
+
+        return 0.0
+    }
+
+    private val JINGLE_KEYS = listOf(0.0 to 0.0, 0.05 to -12.0, 0.1 to 12.0, 0.15 to -10.0, 0.2 to 8.0, 0.26 to 0.0)
 }

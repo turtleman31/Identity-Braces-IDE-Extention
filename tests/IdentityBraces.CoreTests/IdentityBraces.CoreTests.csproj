@@ -32,6 +32,7 @@
     <Compile Include="..\..\src\IdentityBraces\Core\TraitRoll.cs" Link="Core\TraitRoll.cs" />
     <Compile Include="..\..\src\IdentityBraces\Core\TraitTable.cs" Link="Core\TraitTable.cs" />
     <Compile Include="..\..\src\IdentityBraces\Core\TraitPresets.cs" Link="Core\TraitPresets.cs" />
+    <Compile Include="..\..\src\IdentityBraces\Core\FestiveSeason.cs" Link="Core\FestiveSeason.cs" />
     <Compile Include="..\..\src\IdentityBraces\Core\TraitSampler.cs" Link="Core\TraitSampler.cs" />
     <Compile Include="..\..\src\IdentityBraces\Core\SceneCasting.cs" Link="Core\SceneCasting.cs" />
     <Compile Include="..\..\src\IdentityBraces\Core\BraceNames.cs" Link="Core\BraceNames.cs" />

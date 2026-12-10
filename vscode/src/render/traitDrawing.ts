@@ -68,6 +68,8 @@ const STYLED = new Set<string>([
     TraitIds.Gravity,
     TraitIds.FleeCursor,
     TraitIds.StageFright,
+    TraitIds.Jingle,
+    TraitIds.CandyCane,
 
     // Not drawn at all: the name arrives through the editor's own hover, because a drawn
     // overlay sits above the text and making it hit-testable would have it swallow the

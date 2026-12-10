@@ -159,13 +159,21 @@ object BraceRenderer {
 
                 val traits = brace.traits
                 for (effect in traits.effects) {
-                    TraitDrawing.paint(effect, canvas)
+                    if (!TraitDrawing.drawsOnTop(effect)) {
+                        TraitDrawing.paint(effect, canvas)
+                    }
                 }
 
                 TraitDrawing.paint(traits.costume, canvas)
                 TraitDrawing.paint(traits.creature, canvas)
                 if (traits.creature == TraitIds.CATGIRL && settings.tail) {
                     Creatures.catTail(canvas)
+                }
+
+                for (effect in traits.effects) {
+                    if (TraitDrawing.drawsOnTop(effect)) {
+                        TraitDrawing.paint(effect, canvas)
+                    }
                 }
 
                 TraitDrawing.paint(traits.motion, canvas)

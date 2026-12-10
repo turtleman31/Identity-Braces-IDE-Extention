@@ -114,7 +114,14 @@ function pickEffects(hi: number, lo: number, table: TraitTable): readonly string
         streamLo = R.lo;
 
         if (roll100(hi, lo, streamHi, streamLo) < table.effectChance(i)) {
-            (chosen ??= []).push(table.effectAt(i));
+            // The festive overlay can list an effect a second time, after the user's own
+            // entry for it: two chances at the same snow. A brace that wins both carries it
+            // once, not twice.
+            const id = table.effectAt(i);
+            chosen ??= [];
+            if (!chosen.includes(id)) {
+                chosen.push(id);
+            }
         }
     }
 

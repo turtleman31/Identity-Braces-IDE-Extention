@@ -15,9 +15,13 @@ export interface TraitPreset {
  * Layers other than Effect share a single 0-100 roll, so their weights have to sum to the
  * budget rather than each being an independent chance. Spreading rather than setting each
  * to the budget is what stops the first trait in the list swallowing every brace.
+ *
+ * Festive traits are skipped. Counting them would have shrunk every other trait's share the
+ * day they were added, and anyone re-applying Menagerie or Unusable would have had every
+ * brace on screen reshuffled by a Christmas update they never asked for.
  */
 function layerSpread(layer: TraitLayer, budget: number): Record<string, number> {
-    const members = TRAIT_CATALOG.filter((t) => t.layer === layer);
+    const members = TRAIT_CATALOG.filter((t) => t.layer === layer && !t.festive);
     const weights: Record<string, number> = {};
     if (members.length === 0) {
         return weights;
@@ -60,6 +64,39 @@ function unusable(): Record<string, number> {
     return weights;
 }
 
+/**
+ * The Christmas wardrobe, plus a few older traits that were already dressed for it. Set by
+ * hand rather than spread: Santa hats should outnumber jumpers, and the snow should be on
+ * more braces than anything else.
+ */
+function festive(): Record<string, number> {
+    return {
+        [TraitIds.Question]: 3,
+
+        [TraitIds.Reindeer]: 8,
+        [TraitIds.Snowman]: 8,
+        [TraitIds.Gingerbread]: 6,
+        [TraitIds.Penguin]: 4,
+        [TraitIds.Angel]: 3,
+
+        [TraitIds.SantaHat]: 12,
+        [TraitIds.FairyLights]: 8,
+        [TraitIds.Jumper]: 6,
+        [TraitIds.CandyCane]: 5,
+        [TraitIds.Scarf]: 4,
+        [TraitIds.Beanie]: 4,
+
+        [TraitIds.Snowfall]: 8,
+        [TraitIds.Jingle]: 5,
+        [TraitIds.Sparkle]: 3,
+
+        [TraitIds.Snowcap]: 18,
+        [TraitIds.Seasonal]: 8,
+        [TraitIds.SnowballFight]: 8,
+        [TraitIds.SleighRide]: 6,
+    };
+}
+
 export const TRAIT_PRESETS: readonly TraitPreset[] = [
     {
         id: 'off',
@@ -96,6 +133,13 @@ export const TRAIT_PRESETS: readonly TraitPreset[] = [
         name: 'Unusable',
         description: 'Every layer saturated. This is the setting the extension was designed for.',
         weights: unusable(),
+    },
+    {
+        id: 'festive',
+        name: 'Festive',
+        description:
+            'Reindeer, snowmen, Santa hats and fairy lights, with snow settling on top. Snowball fights and sleigh rides wherever there is room.',
+        weights: festive(),
     },
 ];
 

@@ -36,6 +36,59 @@ object Costumes {
         map[TraitIds.CAPE] = ::cape
         map[TraitIds.BACKPACK] = ::backpack
         map[TraitIds.MONOCLE] = ::monocle
+        map[TraitIds.SANTA_HAT] = ::santaHat
+        map[TraitIds.FAIRY_LIGHTS] = ::fairyLights
+        map[TraitIds.JUMPER] = ::jumper
+    }
+
+    private val SANTA_RED = Color(0xD42A2F)
+    private val FUR = Color(0xF4F1EC)
+    private val JUMPER_GREEN = Color(0x2F8F4E)
+    private val JUMPER_RED = Color(0xC82F3A)
+
+    private val BULBS = arrayOf(Color(0xE8413C), Color(0xF5C542), Color(0x3FB45A), Color(0x3D8BE8))
+
+    // Where the four bulbs hang: points on the wire's curve, a little below it.
+    private val BULB_X = doubleArrayOf(-0.42, -0.13, 0.13, 0.42)
+    private val BULB_Y = doubleArrayOf(0.37, 0.48, 0.48, 0.37)
+    private const val BULB_SALT: ULong = 0xB01B5uL
+
+    /**
+     * A red cap whose tip flops over to one side, with a fur trim and a pom. The flop is what
+     * separates it from the party hat: two red cones at six pixels are the same hat, one that
+     * droops is a Santa hat.
+     */
+    private fun santaHat(c: InkCanvas) {
+        c.triangle(SANTA_RED, -0.4, -0.14, 0.36, -0.14, 0.02, -0.74)
+        c.curve(SANTA_RED, 0.16, c.p(0.02, -0.7), c.p(0.22, -0.88), c.p(0.4, -0.72), c.p(0.44, -0.5))
+        c.box(FUR, -0.48, -0.22, 0.96, 0.16, 0.08)
+        c.dot(FUR, 0.46, -0.44, 0.12)
+    }
+
+    /**
+     * A drooping wire of four bulbs, each twinkling on its own period: in unison a string of
+     * lights reads as a warning light, out of step it reads as a string of lights.
+     */
+    private fun fairyLights(c: InkCanvas) {
+        c.curve(DARK, 0.05, c.p(-0.55, 0.22), c.p(-0.2, 0.5), c.p(0.2, 0.5), c.p(0.55, 0.22))
+
+        for (i in BULBS.indices) {
+            c.group(1 - 0.7 * c.swing(2 * (0.7 + i * 0.23), BULB_SALT + i.toULong()))
+            c.dot(BULBS[i], BULB_X[i], BULB_Y[i], 0.09)
+            c.endGroup()
+        }
+    }
+
+    /** A knitted band across the middle: green, with red cuffs and a white zigzag. */
+    private fun jumper(c: InkCanvas) {
+        c.box(JUMPER_GREEN, -0.46, 0.36, 0.92, 0.34, 0.06)
+        c.box(JUMPER_RED, -0.46, 0.36, 0.92, 0.07)
+        c.box(JUMPER_RED, -0.46, 0.63, 0.92, 0.07)
+        c.stroke(
+            PALE, 0.06,
+            c.p(-0.38, 0.56), c.p(-0.25, 0.47), c.p(-0.12, 0.56), c.p(0.0, 0.47),
+            c.p(0.12, 0.56), c.p(0.25, 0.47), c.p(0.38, 0.56),
+        )
     }
 
     private fun topHat(c: InkCanvas) {

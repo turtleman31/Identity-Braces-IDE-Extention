@@ -8,6 +8,13 @@ export interface TraitInfo {
     readonly name: string;
     readonly defaultPercent: number;
     readonly description: string;
+
+    /**
+     * Part of the Christmas wardrobe. Left out of the layer-spread presets, so adding these
+     * changed nothing about Menagerie or Unusable; they arrive through the Festive preset,
+     * the December overlay in {@link module:core/festiveSeason}, or by hand.
+     */
+    readonly festive?: boolean;
 }
 
 /**
@@ -55,6 +62,9 @@ export const TRAIT_CATALOG: readonly TraitInfo[] = [
     { id: TraitIds.Cactus, layer: TraitLayer.Creature, name: "Cactus", defaultPercent: 0, description: "Spines along both flanks and a flower." },
     { id: TraitIds.Robot, layer: TraitLayer.Creature, name: "Robot", defaultPercent: 0, description: "An antenna with a blinking bulb." },
     { id: TraitIds.Pirate, layer: TraitLayer.Creature, name: "Pirate", defaultPercent: 0, description: "An eyepatch band and a bandana knot." },
+    { id: TraitIds.Reindeer, layer: TraitLayer.Creature, name: "Reindeer", defaultPercent: 0, festive: true, description: "Branching antlers and a red nose that glows." },
+    { id: TraitIds.Snowman, layer: TraitLayer.Creature, name: "Snowman", defaultPercent: 0, festive: true, description: "Coal eyes, a carrot nose and twig arms." },
+    { id: TraitIds.Gingerbread, layer: TraitLayer.Creature, name: "Gingerbread", defaultPercent: 0, festive: true, description: "Baked ginger, with icing and two gumdrop buttons." },
     { id: TraitIds.ThighHighs, layer: TraitLayer.Costume, name: "Thigh highs", defaultPercent: 4, description: "The lower stroke recoloured, with a welt stripe." },
     { id: TraitIds.TopHat, layer: TraitLayer.Costume, name: "Top hat", defaultPercent: 0, description: "A brim and a block above it." },
     { id: TraitIds.Crown, layer: TraitLayer.Costume, name: "Crown", defaultPercent: 0, description: "A three-point zigzag." },
@@ -73,6 +83,10 @@ export const TRAIT_CATALOG: readonly TraitInfo[] = [
     { id: TraitIds.Armour, layer: TraitLayer.Costume, name: "Armour", defaultPercent: 0, description: "A plated band with a rivet." },
     { id: TraitIds.Bandage, layer: TraitLayer.Costume, name: "Bandage", defaultPercent: 0, description: "A crossed plaster over the stroke." },
     { id: TraitIds.Moustache, layer: TraitLayer.Costume, name: "Moustache", defaultPercent: 0, description: "A curled bar across the middle." },
+    { id: TraitIds.SantaHat, layer: TraitLayer.Costume, name: "Santa hat", defaultPercent: 0, festive: true, description: "A red cap with a fur trim, flopped over at the tip." },
+    { id: TraitIds.FairyLights, layer: TraitLayer.Costume, name: "Fairy lights", defaultPercent: 0, festive: true, description: "A drooping wire of bulbs, twinkling out of step." },
+    { id: TraitIds.CandyCane, layer: TraitLayer.Costume, name: "Candy cane", defaultPercent: 0, festive: true, description: "The stroke itself in red and white stripes." },
+    { id: TraitIds.Jumper, layer: TraitLayer.Costume, name: "Christmas jumper", defaultPercent: 0, festive: true, description: "A knitted band with a zigzag across the middle." },
     { id: TraitIds.ColourCycle, layer: TraitLayer.Motion, name: "Colour cycle", defaultPercent: 8, description: "Travels the hue wheel forever." },
     { id: TraitIds.Wobble, layer: TraitLayer.Motion, name: "Wobble", defaultPercent: 0, description: "Rotates a few degrees either side." },
     { id: TraitIds.Bounce, layer: TraitLayer.Motion, name: "Bounce", defaultPercent: 0, description: "A short vertical hop on a loop." },
@@ -89,6 +103,8 @@ export const TRAIT_CATALOG: readonly TraitInfo[] = [
     { id: TraitIds.Flicker, layer: TraitLayer.Motion, name: "Flicker", defaultPercent: 0, description: "Firelight brightness noise." },
     { id: TraitIds.Wave, layer: TraitLayer.Motion, name: "Wave", defaultPercent: 0, description: "Neighbours bounce in sequence along the line." },
     { id: TraitIds.Typewriter, layer: TraitLayer.Motion, name: "Typewriter", defaultPercent: 0, description: "Fades in once on first appearance." },
+    { id: TraitIds.Snowfall, layer: TraitLayer.Motion, name: "Snowfall", defaultPercent: 0, festive: true, description: "Flakes drifting down through the cell." },
+    { id: TraitIds.Jingle, layer: TraitLayer.Motion, name: "Jingle", defaultPercent: 0, festive: true, description: "Two quick shakes, like a bell, then a rest." },
     { id: TraitIds.Fire, layer: TraitLayer.Effect, name: "On fire", defaultPercent: 0, description: "Flames licking up from the glyph." },
     { id: TraitIds.GradientFill, layer: TraitLayer.Effect, name: "Gradient fill", defaultPercent: 0, description: "A vertical ramp through the stroke." },
     { id: TraitIds.BoldItalic, layer: TraitLayer.Effect, name: "Bold or italic", defaultPercent: 0, description: "Per-brace weight and slant." },
@@ -108,6 +124,9 @@ export const TRAIT_CATALOG: readonly TraitInfo[] = [
     { id: TraitIds.Mitosis, layer: TraitLayer.Effect, name: "Mitosis", defaultPercent: 0, description: "Rarely splits in two; one half drifts away." },
     { id: TraitIds.TableFlip, layer: TraitLayer.Effect, name: "Table flip", defaultPercent: 0, description: "Flips a table into adjacent whitespace, then tidies up." },
     { id: TraitIds.FireBrigade, layer: TraitLayer.Effect, name: "Fire brigade", defaultPercent: 0, description: "Braces crew a fire truck and put out a burning brace." },
+    { id: TraitIds.Snowcap, layer: TraitLayer.Effect, name: "Snowcap", defaultPercent: 0, festive: true, description: "Snow settled on top, piling up as the session goes on." },
+    { id: TraitIds.SnowballFight, layer: TraitLayer.Effect, name: "Snowball fight", defaultPercent: 0, festive: true, description: "Two braces on a line lob snowballs over the code between them." },
+    { id: TraitIds.SleighRide, layer: TraitLayer.Effect, name: "Sleigh ride", defaultPercent: 0, festive: true, description: "A sleigh pulled by braces takes off into the empty end of a line." },
 ];
 
 const BY_ID = new Map<string, TraitInfo>(TRAIT_CATALOG.map((t) => [t.id, t]));

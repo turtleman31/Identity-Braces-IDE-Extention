@@ -126,6 +126,17 @@ namespace IdentityBraces.Options
         public bool CatgirlTail = true;
 
         /// <summary>
+        /// When the Christmas wardrobe comes out without being asked.
+        /// </summary>
+        /// <remarks>
+        /// Automatic by default: from 1 December to 6 January a sprinkling of festive traits is
+        /// added on top of the weight table, in the room each layer has left over. Nothing the
+        /// user chose is changed or reshuffled — see <see cref="FestiveSeason"/> — and the
+        /// options page goes on showing their own weights, not December's.
+        /// </remarks>
+        public FestiveMode Festive = FestiveMode.Automatic;
+
+        /// <summary>
         /// Make lines carrying a catgirl brace physically taller so the ears have room.
         /// </summary>
         /// <remarks>
@@ -195,7 +206,7 @@ namespace IdentityBraces.Options
                 Curly = ColorCurlyBraces,
                 Round = ColorParentheses,
                 Square = ColorSquareBrackets,
-                TraitWeights = ToTraitWeights(),
+                TraitWeights = EffectiveTraitWeights(DateTime.Now),
                 QuestionUnmatched = QuestionUnmatched,
                 IndependentBraces = IndependentBraces,
                 ColorByDepth = ColorMode == BraceColorMode.Depth,
@@ -246,6 +257,77 @@ namespace IdentityBraces.Options
             TraitWeights = weights;
         }
 
+        /// <summary>Whether the festive overlay applies on <paramref name="now"/>.</summary>
+        /// <remarks>
+        /// Never when every trait is at zero. Someone who applied the Off preset asked for
+        /// plain braces, and a Santa hat turning up anyway would be the one thing in this
+        /// update that overrode a choice they made.
+        /// </remarks>
+        public bool IsFestive(DateTime now)
+        {
+            return FestiveSeason.IsActive(Festive, now.Month, now.Day) && AnyTraitOn();
+        }
+
+        private bool AnyTraitOn()
+        {
+            for (int i = 0; i < TraitCatalog.All.Count; i++)
+            {
+                if (GetTraitWeight(TraitCatalog.All[i].Id) > 0)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Whether the festive overlay applies today.</summary>
+        /// <remarks>
+        /// Read from the clock every time, not cached at load: Visual Studio is routinely left
+        /// open for days, and a session that started in November should still get its snow.
+        /// </remarks>
+        public bool FestiveNow
+        {
+            get { return IsFestive(DateTime.Now); }
+        }
+
+        /// <summary>
+        /// The weight table the scanner actually rolls against: the user's own, plus the
+        /// season's bands when it is the season.
+        /// </summary>
+        public IList<TraitWeight> EffectiveTraitWeights(DateTime now)
+        {
+            IList<TraitWeight> weights = ToTraitWeights();
+            return IsFestive(now) ? FestiveSeason.Apply(weights) : weights;
+        }
+
+        /// <summary>
+        /// Whether a trait can come up at all today — the user's weight, or the season's.
+        /// </summary>
+        /// <remarks>
+        /// For the components that switch themselves on and off by trait, such as the scene
+        /// director: in December a snowball fight can happen with its slider at zero, and a
+        /// director that only read the slider would never look for one.
+        /// </remarks>
+        public int EffectiveTraitWeight(string id)
+        {
+            int weight = GetTraitWeight(id);
+            if (!FestiveNow)
+            {
+                return weight;
+            }
+
+            for (int i = 0; i < FestiveSeason.Overlay.Count; i++)
+            {
+                if (FestiveSeason.Overlay[i].Id == id)
+                {
+                    weight += FestiveSeason.Overlay[i].Percent;
+                }
+            }
+
+            return weight;
+        }
+
         /// <summary>
         /// True if any trait that needs space above the line is enabled.
         /// </summary>
@@ -256,6 +338,13 @@ namespace IdentityBraces.Options
         /// </remarks>
         public bool AnyHeadroomTrait()
         {
+            // The season always brings hats. If a layer had no room for them, something else
+            // was already filling it, and that wanted headroom too.
+            if (FestiveNow)
+            {
+                return true;
+            }
+
             for (int i = 0; i < TraitCatalog.All.Count; i++)
             {
                 TraitInfo info = TraitCatalog.All[i];
@@ -440,6 +529,11 @@ namespace IdentityBraces.Options
                 ColorMode = BraceColorMode.Palette;
             }
 
+            if (Festive < FestiveMode.Off || Festive > FestiveMode.Always)
+            {
+                Festive = FestiveMode.Automatic;
+            }
+
             BraceScalePercent = Clamp(BraceScalePercent, 25, 400);
             EarScalePercent = Clamp(EarScalePercent, 25, 400);
             AnimationFrameRate = Clamp(AnimationFrameRate, 1, 60);
@@ -487,6 +581,7 @@ namespace IdentityBraces.Options
             Append(builder, "EarScalePercent", EarScalePercent);
             Append(builder, "Stocking", (int)Stocking);
             Append(builder, "CatgirlTail", CatgirlTail);
+            Append(builder, "FestiveSeason", (int)Festive);
             Append(builder, "ReserveEarSpace", ReserveEarSpace);
             Append(builder, "DiagnosticLog", DiagnosticLog);
             Append(builder, "MaxFileLength", MaxFileLength);
@@ -539,6 +634,7 @@ namespace IdentityBraces.Options
             settings.EarScalePercent = ReadInt(values, "EarScalePercent", settings.EarScalePercent);
             settings.Stocking = (StockingStyle)ReadInt(values, "Stocking", (int)settings.Stocking);
             settings.CatgirlTail = ReadBool(values, "CatgirlTail", settings.CatgirlTail);
+            settings.Festive = (FestiveMode)ReadInt(values, "FestiveSeason", (int)settings.Festive);
             settings.ReserveEarSpace = ReadBool(values, "ReserveEarSpace", settings.ReserveEarSpace);
             settings.DiagnosticLog = ReadBool(values, "DiagnosticLog", settings.DiagnosticLog);
             settings.MaxFileLength = ReadInt(values, "MaxFileLength", settings.MaxFileLength);

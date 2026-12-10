@@ -5,7 +5,7 @@ import { withAlpha } from './core/palette';
 import { TraitIds } from './core/traitIds';
 import { colorFor, computeStyle, RenderContext } from './render/braceStyle';
 import { DecorationCache } from './render/decorationCache';
-import { appliesTo, readSettings, Settings } from './settings';
+import { appliesTo, festiveNow, readSettings, Settings } from './settings';
 
 /**
  * Keeps every visible editor's braces painted.
@@ -173,6 +173,13 @@ export class Decorator implements vscode.Disposable {
     }
 
     refresh(editor: vscode.TextEditor): void {
+        // The season started or ended since the settings were read. Every scan was rolled
+        // against the other weights, so this is a settings change like any other.
+        if (festiveNow(this.settings) !== this.settings.festive) {
+            this.reload();
+            return;
+        }
+
         const state = this.stateFor(editor.document);
         if (!state) {
             this.clear(editor);

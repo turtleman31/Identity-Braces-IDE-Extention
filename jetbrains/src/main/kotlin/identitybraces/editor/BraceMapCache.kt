@@ -23,6 +23,7 @@ class BraceMapCache private constructor() {
 
     private var stamp: Long = -1
     private var settingsVersion: Int = -1
+    private var festive: Boolean = false
     private var map: BraceMap = BraceMap.EMPTY
 
     /** The map for the document's current text, scanning only if something changed. */
@@ -30,9 +31,10 @@ class BraceMapCache private constructor() {
         val settings = IdentityBracesSettings.instance
         val currentStamp = document.modificationStamp
         val currentVersion = settings.version
+        val currentFestive = settings.festiveNow
 
         synchronized(gate) {
-            if (stamp == currentStamp && settingsVersion == currentVersion) {
+            if (stamp == currentStamp && settingsVersion == currentVersion && festive == currentFestive) {
                 return map
             }
         }
@@ -48,6 +50,7 @@ class BraceMapCache private constructor() {
         synchronized(gate) {
             stamp = currentStamp
             settingsVersion = currentVersion
+            festive = currentFestive
             map = fresh
         }
 
@@ -57,7 +60,9 @@ class BraceMapCache private constructor() {
     /** The cached map if it is current, without scanning. Null when stale. */
     fun peek(document: Document): BraceMap? {
         synchronized(gate) {
-            return if (stamp == document.modificationStamp && settingsVersion == IdentityBracesSettings.instance.version) map else null
+            val settings = IdentityBracesSettings.instance
+            val current = stamp == document.modificationStamp && settingsVersion == settings.version && festive == settings.festiveNow
+            return if (current) map else null
         }
     }
 

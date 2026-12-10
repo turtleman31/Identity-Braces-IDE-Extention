@@ -92,7 +92,13 @@ object TraitRoll {
                     chosen = ArrayList(2)
                 }
 
-                chosen.add(table.effectAt(i))
+                // The festive overlay can list an effect a second time, after the user's own
+                // entry for it: two chances at the same snow. A brace that wins both carries
+                // it once, not twice.
+                val id = table.effectAt(i)
+                if (!chosen.contains(id)) {
+                    chosen.add(id)
+                }
             }
         }
 
